@@ -1955,8 +1955,6 @@ body.imprimiendo #printAll{display:block}
     <button type="button" role="tab" data-vista="generador" aria-controls="panelGenerador"  aria-selected="false" tabindex="-1">Generador horario <span class="bdg" id="bdgGenerador"></span></button>
     <button type="button" role="tab" data-vista="cupos"     aria-controls="panelTendencias" aria-selected="false" tabindex="-1">Tendencias <span class="bdg" id="bdgCupos"></span></button>
     <button type="button" role="tab" data-vista="herramientas" aria-controls="panelHerramientas" aria-selected="false" tabindex="-1">Herramientas</button>
-    <button type="button" role="tab" data-vista="presentaciones" aria-controls="panelPresentaciones" aria-selected="false" tabindex="-1">Presentaciones</button>
-    <button type="button" role="tab" data-vista="respuestas" aria-controls="panelRespuestas" aria-selected="false" tabindex="-1">Respuestas</button>
   </nav>
 </header>
 
@@ -2446,51 +2444,6 @@ body.imprimiendo #printAll{display:block}
 <!--/PRIVADO:herrPob-->
     </div>
   </section>
-  <!--RESPUESTAS:ini-->
-<section class="panel" id="panelRespuestas" aria-label="Respuestas del libro de mecánica de sólidos" role="tabpanel" hidden>
-  <div class="titulo"><h2>Respuestas del libro</h2><span class="dato">Mecánica de sólidos · sin spoilers</span></div>
-  <div class="resp-barra">
-    <input type="search" id="respBuscar" placeholder="Ir al problema (ej. 1.4 o 1.5.7)" aria-label="Buscar problema">
-    <select id="respCap" aria-label="Capítulo"></select>
-    <button type="button" class="resp-btn" id="respOcultar">Ocultar todo</button>
-    <span class="resp-prog" id="respProg"></span>
-  </div>
-  <div class="resp-aviso">Cada respuesta está oculta hasta que la toques. Marca «resuelto» para llevar tu avance (se guarda en este navegador).</div>
-  <div class="resp-chips" id="respChips" role="group" aria-label="Filtrar por sección"></div>
-  <div id="respLista"></div>
-</section>
-  <!--RESPUESTAS:fin-->
-  <!--PRESENTACION:ini-->
-<section class="panel" id="panelPresentaciones" aria-label="Presentaciones" role="tabpanel" hidden>
-  <div class="titulo"><h2>Presentaciones</h2><span class="dato">Diapositivas para exponer en clase</span></div>
-  <div id="presGaleria" class="pres-gal"></div>
-  <div id="presVisor" hidden>
-    <div class="pres-bar">
-      <button type="button" id="presVolver">← Presentaciones</button>
-      <span id="presTitulo" class="pres-tit"></span>
-      <label class="sr-only" for="presIr">Ir a la diapositiva</label>
-      <select id="presIr"></select>
-      <label class="dl-snap"><input type="checkbox" id="presNotasChk"> Notas del orador</label>
-      <button type="button" id="presPrint" title="Abre el diálogo de impresión: elige «Guardar como PDF»">Imprimir / PDF</button>
-      <button type="button" id="presFS">Pantalla completa</button>
-    </div>
-    <div class="pres-stage" id="presStage" tabindex="0" role="region" aria-roledescription="diapositiva" aria-label="Diapositiva"></div>
-    <div class="pres-nav">
-      <button type="button" id="presPrev" aria-label="Diapositiva anterior">◀ Anterior</button>
-      <div class="pres-prog" role="progressbar" aria-label="Avance de la presentación" aria-valuemin="1" aria-valuenow="1" aria-valuemax="1"><i id="presProg"></i></div>
-      <span id="presCont" class="mono"></span>
-      <button type="button" id="presNext" class="pri" aria-label="Diapositiva siguiente">Siguiente ▶</button>
-    </div>
-    <div id="presNotas" class="pres-notas" hidden></div>
-    <p class="gen-ayuda">Atajos: <kbd>←</kbd> <kbd>→</kbd> o <kbd>espacio</kbd> para cambiar de diapositiva, <kbd>Inicio</kbd>/<kbd>Fin</kbd>, <kbd>F</kbd> pantalla completa, <kbd>N</kbd> notas del orador. En el celular, desliza el dedo. La dirección de la página incluye el número de diapositiva (<span class="mono">#d5</span>), así puedes compartir una en concreto.</p>
-  </div>
-
-  <p class="pres-pie gen-ayuda">Referencia: White, F. M. (2004). <i>Mecánica de fluidos</i> (5.ª ed.). McGraw-Hill Interamericana.<br>
-  Tabla 2.1 (peso específico de algunos fluidos comunes), p. 80 — fuente del ρg(Hg) = 846 lbf/ft³ usado en el Ejemplo 2.14.<br>
-  La simulación 3D usa Three.js: se carga al llegar a esa diapositiva y se libera al salir de ella.</p>
-  <div id="presAnuncio" class="sr-only" aria-live="polite"></div>
-  </section>
-<!--PRESENTACION:fin-->
 
 </div>
 
@@ -8196,9 +8149,7 @@ const VISTAS = {
   horario:   {paneles:["#panelHorario","#panelAvance","#panelPlaneador"], lado:true },
   generador: {paneles:["#panelGenerador"],              lado:false},
   cupos:     {paneles:["#panelTendencias"],             lado:false},
-  herramientas: {paneles:["#panelHerramientas"],         lado:false},
-  presentaciones: {paneles:["#panelPresentaciones"],     lado:false},
-  respuestas: {paneles:["#panelRespuestas"],              lado:false}
+  herramientas: {paneles:["#panelHerramientas"],         lado:false}
 };
 let vistaActual = "horario";
 
@@ -8222,8 +8173,6 @@ function irA(v, {foco=false, guardar=true}={}){
   }
   // El lienzo de Chart.js mide mal si nace oculto: hay que redibujarlo al mostrarlo
   if(v==="cupos") pintarGrafico();
-  if(v==="presentaciones") presIniciar();
-  if(v==="respuestas") respIniciar();
   if(v==="herramientas" && !$("#herrDelta").hidden) dlCargar();
   if(v==="herramientas" && !$("#herrCal").hidden) privAbrir("herrCal","hmIniciar");
   if(v==="herramientas" && !$("#herrMov").hidden) privAbrir("herrMov","movIniciar");
