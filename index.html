@@ -423,21 +423,29 @@ footer a{color:var(--azul)}
 
 /* ---------- Red 3D de avance y prerrequisitos ---------- */
 .avance3d{border-bottom:1px solid var(--cuadricula); background:linear-gradient(145deg,#F7FAF5,#EEF4EF)}
-.avance3d-cab{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 16px 10px}
+.avance3d-cab{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 16px 10px; flex-wrap:wrap}
 .avance3d-cab h3{font-size:.86rem; letter-spacing:.08em; text-transform:uppercase; margin:0 0 2px}
-.avance3d-cab p{font-size:.76rem; color:var(--tinta-suave); margin:0; max-width:760px}
+.avance3d-cab p{font-size:.76rem; color:var(--tinta-suave); margin:0; max-width:620px}
+.avance3d-controles{display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px}
+.avance3d-controles select{max-width:min(310px,70vw); font:600 .74rem "Archivo",sans-serif; padding:6px 9px;
+  border:1.5px solid var(--cuadricula); border-radius:var(--radio); background:var(--blanco); color:var(--tinta)}
 .avance3d-cab button,.avance3d-detalle button,.avance3d-estado button{
   flex:0 0 auto; font:600 .74rem "Archivo",sans-serif; padding:6px 10px; cursor:pointer;
   border:1.5px solid var(--cuadricula); border-radius:var(--radio); background:var(--blanco); color:var(--tinta)
 }
 .avance3d-cab button:hover,.avance3d-detalle button:hover:not(:disabled),.avance3d-estado button:hover{border-color:var(--tinta-suave)}
+.avance3d-cab button[aria-pressed="true"]{background:var(--tinta); color:var(--papel); border-color:var(--tinta)}
 .avance3d-cuerpo{display:grid; grid-template-columns:minmax(0,1fr) 270px; min-height:480px; border-top:1px solid var(--cuadricula)}
 .avance3d-escena{position:relative; min-height:480px; overflow:hidden; background:radial-gradient(circle at 50% 42%,#FFFFFF 0,#F2F6F1 68%,#E3EBE5 100%)}
 .avance3d-escena canvas{display:block; width:100%; height:100%; min-height:480px; outline:none}
 .avance3d-escena canvas:focus-visible{outline:2px solid var(--azul); outline-offset:-3px}
 .avance3d-ayuda{position:absolute; left:10px; bottom:9px; z-index:2; pointer-events:none;
-  font:500 .66rem "IBM Plex Mono",monospace; color:var(--tinta-suave); background:rgba(255,255,255,.88);
+  font:500 .66rem "IBM Plex Mono",monospace; color:var(--tinta-suave); background:rgba(255,255,255,.9);
   border:1px solid var(--cuadricula); border-radius:99px; padding:3px 8px}
+.avance3d-tooltip{position:absolute; z-index:4; max-width:250px; pointer-events:none; transform:translate(10px,-105%);
+  font:600 .72rem/1.35 "Archivo",sans-serif; color:var(--tinta); background:rgba(255,255,255,.96);
+  border:1px solid var(--cuadricula); border-radius:var(--radio); box-shadow:var(--sombra); padding:6px 8px}
+.avance3d-tooltip[hidden]{display:none}
 .avance3d-estado{position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; gap:9px;
   align-items:center; justify-content:center; text-align:center; padding:24px; color:var(--tinta-suave); background:rgba(247,250,245,.94)}
 .avance3d-estado[hidden]{display:none}
@@ -2180,34 +2188,41 @@ body.imprimiendo #printAll{display:block}
     <section class="avance3d" aria-labelledby="avance3dTitulo">
       <div class="avance3d-cab">
         <div>
-          <h3 id="avance3dTitulo">Mapa 3D del plan y sus ramas</h3>
-          <p>Todo el plan se organiza de nivelación a décimo semestre. Las líneas unen cada prerrequisito con las asignaturas que habilita.</p>
+          <h3 id="avance3dTitulo">Mapa 3D del plan</h3>
+          <p>Elige una asignatura para ver solamente sus prerrequisitos y las materias que desbloquea.</p>
         </div>
-        <button type="button" id="avance3dReset">⟲ Restablecer vista</button>
+        <div class="avance3d-controles">
+          <label class="sr-only" for="avance3dBuscar">Buscar asignatura</label>
+          <select id="avance3dBuscar" aria-label="Buscar una asignatura en el mapa">
+            <option value="">Buscar asignatura…</option>
+          </select>
+          <button type="button" id="avance3dRamas" aria-pressed="false">Mostrar todas las ramas</button>
+          <button type="button" id="avance3dReset">⟲ Vista completa</button>
+        </div>
       </div>
       <div class="avance3d-cuerpo">
         <div class="avance3d-escena" id="avance3dEscena">
           <canvas id="avance3dCanvas" tabindex="0" aria-label="Mapa tridimensional interactivo del plan de estudios"></canvas>
-          <span class="avance3d-ayuda">Arrastra para girar · rueda o pellizca para acercar · toca un nodo</span>
+          <span class="avance3d-ayuda">1. Elige o toca una materia · 2. Revisa sus ramas · 3. Marca tu avance</span>
+          <div class="avance3d-tooltip" id="avance3dTooltip" hidden></div>
           <div class="avance3d-estado" id="avance3dEstado" role="status">Cargando el mapa 3D…</div>
         </div>
         <aside class="avance3d-detalle" id="avance3dDetalle" aria-live="polite">
           <h4 id="avance3dDetalleTitulo">Selecciona una asignatura</h4>
-          <div class="avance3d-meta" id="avance3dDetalleMeta">Toca uno de los nodos del mapa.</div>
+          <div class="avance3d-meta" id="avance3dDetalleMeta">Usa el buscador o toca un nodo.</div>
           <span class="avance3d-estado-nodo" id="avance3dDetalleEstado" hidden></span>
-          <p id="avance3dDetalleTexto">Aquí verás sus créditos, estado y ramas de prerrequisitos.</p>
+          <p id="avance3dDetalleTexto">Verás sus datos y únicamente las ramas relacionadas con ella.</p>
           <ul id="avance3dRequisitos"></ul>
           <button type="button" id="avance3dAprobar" hidden>Marcar como aprobada</button>
         </aside>
       </div>
       <div class="avance3d-leyenda" aria-label="Leyenda del mapa 3D">
         <span><i style="background:#147A46"></i>Aprobada</span>
-        <span><i style="background:#8DC9A8"></i>Disponible</span>
-        <span><i style="background:#AAB4AD"></i>Bloqueada</span>
-        <span><i style="background:#2B5DA8"></i>Aro: en el horario</span>
-        <span><i style="background:#8A4FBF"></i>Aro: planeada</span>
-        <span><i class="rama"></i>Prerrequisito obligatorio</span>
-        <span><i class="rama alt"></i>Alternativas «o»</span>
+        <span><i style="background:#2B72B8"></i>Disponible</span>
+        <span><i style="background:#B8C0BA"></i>Bloqueada</span>
+        <span><i style="background:#E09A1A"></i>Seleccionada</span>
+        <span><i class="rama" style="border-color:#147A46"></i>Prerrequisito</span>
+        <span><i class="rama" style="border-color:#2B72B8"></i>Materia que desbloquea</span>
         <span>◆ Casilla flexible</span>
       </div>
     </section>
@@ -3879,9 +3894,9 @@ function pintarAvisosPlan(creditos){
    son deterministas: el eje X avanza por semestre y cada columna se reparte
    en Y/Z para que las ramas se puedan seguir al girar la escena. */
 const AVANCE3D = {
-  carga:null, iniciando:false, listo:false, seleccionado:null,
+  carga:null, iniciando:false, listo:false, seleccionado:null, mostrarTodas:false,
   nodos:[], porId:new Map(), renderer:null, scene:null, camera:null, controls:null,
-  mallas:[], halos:null, seleccion:null, render:null, resize:null
+  mallas:[], ramas:[], seleccion:null, render:null, resize:null
 };
 
 function cargarThreeAvance(){
@@ -4015,39 +4030,55 @@ function pintarDetalleAvance3D(id){
   }
 }
 
-function seleccionarNodoAvance3D(id){
+function actualizarRamasAvance3D(){
+  if(!AVANCE3D.listo) return;
+  const elegido=AVANCE3D.seleccionado;
+  for(const linea of AVANCE3D.ramas){
+    const r=linea.userData.rama;
+    const entra=elegido && r.destino===elegido;
+    const sale=elegido && r.origen===elegido;
+    if(entra){ linea.material.color.set(0x147A46); linea.material.opacity=.95; }
+    else if(sale){ linea.material.color.set(0x2B72B8); linea.material.opacity=.95; }
+    else{
+      linea.material.color.set(r.alternativa?0x8A4FBF:0x8B9790);
+      linea.material.opacity=AVANCE3D.mostrarTodas?.18:.018;
+    }
+    linea.visible=entra||sale||AVANCE3D.mostrarTodas;
+  }
+  if(AVANCE3D.render) AVANCE3D.render();
+}
+
+function enfocarNodoAvance3D(id){
+  const n=AVANCE3D.porId.get(id); if(!n || !AVANCE3D.camera || !AVANCE3D.controls) return;
+  AVANCE3D.controls.target.set(n.pos.x,n.pos.y,n.pos.z);
+  AVANCE3D.camera.position.set(n.pos.x,n.pos.y+17,n.pos.z+58);
+  AVANCE3D.controls.update(); AVANCE3D.render();
+}
+
+function seleccionarNodoAvance3D(id,{enfocar=false}={}){
   AVANCE3D.seleccionado=id;
   const n=AVANCE3D.porId.get(id);
   if(AVANCE3D.seleccion && n){
     AVANCE3D.seleccion.visible=true;
     AVANCE3D.seleccion.position.set(n.pos.x,n.pos.y,n.pos.z);
   }
-  pintarDetalleAvance3D(id);
-  if(AVANCE3D.render) AVANCE3D.render();
+  const buscador=$("#avance3dBuscar"); if(buscador && buscador.value!==id) buscador.value=id;
+  pintarDetalleAvance3D(id); actualizarRamasAvance3D();
+  if(enfocar) enfocarNodoAvance3D(id); else if(AVANCE3D.render) AVANCE3D.render();
 }
 
 function actualizarVisualesAvance3D(){
   if(!AVANCE3D.listo) return;
   const {THREE}=AVANCE3D.mods, cubiertas=asignacionRanuras(), enHorario=codigosSeleccion(), planIdx=planIndiceAvance3D();
-  const colores={aprobada:0x147A46,libre:0x8DC9A8,bloqueada:0xAAB4AD};
-  const dummy=AVANCE3D.dummy;
+  const colores={aprobada:0x147A46,libre:0x2B72B8,bloqueada:0xB8C0BA};
   for(const n of AVANCE3D.nodos){
-    const info=estadoNodoAvance3D(n,cubiertas,enHorario,planIdx);
-    n.info=info;
+    const info=estadoNodoAvance3D(n,cubiertas,enHorario,planIdx); n.info=info;
     const mesh=n.tipo==="asig" ? AVANCE3D.mallas[0] : AVANCE3D.mallas[1];
-    mesh.setColorAt(n.meshIndex,new THREE.Color(colores[info.ev.estado]||0xAAB4AD));
-    dummy.position.set(n.pos.x,n.pos.y,n.pos.z); dummy.rotation.set(0,0,0);
-    const hayAro=info.cursando || info.planeada!=null;
-    dummy.scale.setScalar(hayAro?1:0.0001); dummy.updateMatrix();
-    AVANCE3D.halos.setMatrixAt(n.indice,dummy.matrix);
-    const colorAro=info.cursando ? new THREE.Color(0x2B5DA8) : new THREE.Color(colorPlan(info.planeada,Math.max(PLAN.length,1)));
-    AVANCE3D.halos.setColorAt(n.indice,colorAro);
+    mesh.setColorAt(n.meshIndex,new THREE.Color(colores[info.ev.estado]||0xB8C0BA));
   }
   for(const m of AVANCE3D.mallas){ if(m.instanceColor) m.instanceColor.needsUpdate=true; }
-  AVANCE3D.halos.instanceMatrix.needsUpdate=true;
-  if(AVANCE3D.halos.instanceColor) AVANCE3D.halos.instanceColor.needsUpdate=true;
   if(AVANCE3D.seleccionado) pintarDetalleAvance3D(AVANCE3D.seleccionado);
-  AVANCE3D.render();
+  actualizarRamasAvance3D(); AVANCE3D.render();
 }
 
 async function iniciarAvance3D(){
@@ -4083,6 +4114,23 @@ async function iniciarAvance3D(){
 
   const datos=construirDatosAvance3D();
   AVANCE3D.nodos=datos.nodos; AVANCE3D.porId=datos.porId;
+
+  const buscador=$("#avance3dBuscar");
+  buscador.replaceChildren(new Option("Buscar asignatura…",""));
+  for(let sem=0;sem<=10;sem++){
+    const grupo=document.createElement("optgroup"); grupo.label=textoSemestre3D(sem);
+    datos.nodos.filter(n=>n.sem===sem).forEach(n=>grupo.appendChild(new Option(`${n.nom} · ${n.id}`,n.id)));
+    buscador.appendChild(grupo);
+  }
+  buscador.onchange=()=>{ if(buscador.value) seleccionarNodoAvance3D(buscador.value,{enfocar:true}); };
+  const btnRamas=$("#avance3dRamas");
+  btnRamas.onclick=()=>{
+    AVANCE3D.mostrarTodas=!AVANCE3D.mostrarTodas;
+    btnRamas.setAttribute("aria-pressed",String(AVANCE3D.mostrarTodas));
+    btnRamas.textContent=AVANCE3D.mostrarTodas ? "Ocultar ramas no relacionadas" : "Mostrar todas las ramas";
+    actualizarRamasAvance3D();
+  };
+
   const porTipo={asig:datos.nodos.filter(n=>n.tipo==="asig"),ranura:datos.nodos.filter(n=>n.tipo==="ranura")};
   const matNodo=new THREE.MeshStandardMaterial({roughness:.48,metalness:.04,vertexColors:true});
   const asig=new THREE.InstancedMesh(new THREE.SphereGeometry(1.5,18,14),matNodo,porTipo.asig.length);
@@ -4098,32 +4146,21 @@ async function iniciarAvance3D(){
   }
   AVANCE3D.mallas=[asig,ranura];
 
-  const halo=new THREE.InstancedMesh(
-    new THREE.TorusGeometry(2.18,.18,8,24),
-    new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.94,depthTest:true}),
-    datos.nodos.length
-  );
-  datos.nodos.forEach((n,i)=>{ n.indice=i; }); scene.add(halo); AVANCE3D.halos=halo;
-
-  const puntosOb=[], puntosAlt=[];
+  /* Cada rama conserva su propio material para poder ocultarla o resaltarla
+     según la asignatura seleccionada. La red completa queda disponible como
+     opción, pero no se muestra de entrada para evitar el efecto «telaraña». */
   for(const r of datos.ramas){
     const a=datos.porId.get(r.origen).pos,b=datos.porId.get(r.destino).pos;
-    (r.alternativa?puntosAlt:puntosOb).push(new THREE.Vector3(a.x,a.y,a.z),new THREE.Vector3(b.x,b.y,b.z));
-  }
-  if(puntosOb.length){
-    const geo=new THREE.BufferGeometry().setFromPoints(puntosOb);
-    scene.add(new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0x718078,transparent:true,opacity:.52})));
-  }
-  if(puntosAlt.length){
-    const geo=new THREE.BufferGeometry().setFromPoints(puntosAlt);
-    const l=new THREE.LineSegments(geo,new THREE.LineDashedMaterial({color:0x8A4FBF,transparent:true,opacity:.7,dashSize:1.5,gapSize:1}));
-    l.computeLineDistances(); scene.add(l);
+    const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x,a.y,a.z),new THREE.Vector3(b.x,b.y,b.z)]);
+    const material=r.alternativa
+      ? new THREE.LineDashedMaterial({color:0x8A4FBF,transparent:true,opacity:.18,dashSize:1.5,gapSize:1})
+      : new THREE.LineBasicMaterial({color:0x8B9790,transparent:true,opacity:.18});
+    const linea=new THREE.Line(geo,material); if(r.alternativa) linea.computeLineDistances();
+    linea.userData.rama=r; linea.visible=false; scene.add(linea); AVANCE3D.ramas.push(linea);
   }
 
-  for(const n of datos.nodos){
-    const etiqueta=crearEtiquetaAvance3D(THREE,n.id,n.tipo==="ranura"?`${n.nom} · ${n.agr}`:n.nom);
-    etiqueta.position.set(n.pos.x,n.pos.y+3.6,n.pos.z); scene.add(etiqueta);
-  }
+  /* Solo los encabezados de semestre permanecen visibles. Los nombres de las
+     61 materias aparecen al pasar el puntero o al seleccionarlas. */
   for(let sem=0;sem<=10;sem++){
     const et=crearEtiquetaAvance3D(THREE,sem===0?"NIVELACIÓN":`SEM ${ROMANOS[sem]}`,"",{fondo:"rgba(24,39,32,.90)",tinta:"#FAFBF7"});
     et.scale.set(11,3,1); et.position.set((sem-5)*19,34,-12); scene.add(et);
@@ -4147,21 +4184,28 @@ async function iniciarAvance3D(){
   controls.addEventListener("change",render);
   $("#avance3dReset").onclick=vistaInicial;
 
-  const raycaster=new THREE.Raycaster(), puntero=new THREE.Vector2(); let abajo=null;
+  const raycaster=new THREE.Raycaster(), puntero=new THREE.Vector2(), tooltip=$("#avance3dTooltip"); let abajo=null;
   function interseccion(e){
     const r=canvas.getBoundingClientRect();
     puntero.x=(e.clientX-r.left)/r.width*2-1; puntero.y=-((e.clientY-r.top)/r.height*2-1);
     raycaster.setFromCamera(puntero,camera);
     return raycaster.intersectObjects(AVANCE3D.mallas,false)[0]||null;
   }
-  canvas.addEventListener("pointerdown",e=>{ abajo={x:e.clientX,y:e.clientY}; });
+  canvas.addEventListener("pointerdown",e=>{ abajo={x:e.clientX,y:e.clientY}; tooltip.hidden=true; });
   canvas.addEventListener("pointerup",e=>{
     if(!abajo) return; const mov=Math.hypot(e.clientX-abajo.x,e.clientY-abajo.y); abajo=null;
     if(mov>7) return; const hit=interseccion(e); if(!hit) return;
     seleccionarNodoAvance3D(hit.object.userData.ids[hit.instanceId]);
   });
-  canvas.addEventListener("pointermove",e=>{ if(!abajo) canvas.style.cursor=interseccion(e)?"pointer":"grab"; });
-  canvas.addEventListener("pointerleave",()=>{ canvas.style.cursor="grab"; abajo=null; });
+  canvas.addEventListener("pointermove",e=>{
+    if(abajo){ tooltip.hidden=true; return; }
+    const hit=interseccion(e); canvas.style.cursor=hit?"pointer":"grab";
+    if(!hit){ tooltip.hidden=true; return; }
+    const id=hit.object.userData.ids[hit.instanceId], n=AVANCE3D.porId.get(id), r=canvas.getBoundingClientRect();
+    tooltip.textContent=`${n.nom} · ${textoSemestre3D(n.sem)}`;
+    tooltip.style.left=`${e.clientX-r.left}px`; tooltip.style.top=`${e.clientY-r.top}px`; tooltip.hidden=false;
+  });
+  canvas.addEventListener("pointerleave",()=>{ canvas.style.cursor="grab"; abajo=null; tooltip.hidden=true; });
 
   AVANCE3D.renderer=renderer; AVANCE3D.scene=scene; AVANCE3D.camera=camera; AVANCE3D.controls=controls;
   AVANCE3D.render=render; AVANCE3D.resize=medir; AVANCE3D.listo=true; AVANCE3D.iniciando=false;
