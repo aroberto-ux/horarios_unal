@@ -840,6 +840,53 @@ section.panel[hidden]{display:none!important}
 .plan-acciones .plan-tope input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
 .plan-acciones .plan-tope input:focus{outline:none; border-color:var(--azul)}
 
+/* ---------- Planeador mejorado ---------- */
+.plan-dashboard{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr); gap:12px; padding:12px 16px 0}
+.plan-recomendadas,.plan-inspector{border:1px solid var(--cuadricula); border-radius:var(--radio); background:var(--blanco); padding:12px 14px}
+.plan-dash-cab{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.plan-dashboard h3{font-size:.84rem; margin:0 0 3px}
+.plan-dashboard p{font-size:.74rem; color:var(--tinta-suave); margin:0}
+.plan-dash-cab button{font:600 .74rem "Archivo",sans-serif; border:1.5px solid var(--azul); color:var(--azul);
+  background:var(--azul-claro); border-radius:var(--radio); padding:6px 10px; cursor:pointer; white-space:nowrap}
+.plan-dash-cab button:hover:not(:disabled){background:var(--azul); color:#fff}
+.plan-dash-cab button:disabled{opacity:.5; cursor:not-allowed}
+.plan-rec-lista{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.plan-rec{font:600 .72rem "Archivo",sans-serif; text-align:left; color:var(--tinta); background:var(--papel);
+  border:1px solid var(--cuadricula); border-radius:99px; padding:5px 9px; cursor:pointer}
+.plan-rec:hover,.plan-rec.activa{border-color:var(--azul); color:var(--azul); background:var(--azul-claro)}
+.plan-rec small{font:500 .63rem "IBM Plex Mono",monospace; color:var(--tinta-suave); margin-left:4px}
+.plan-rec-vacio{font-size:.75rem; color:var(--tinta-suave); font-style:italic}
+.plan-inspector{border-left:4px solid var(--cuadricula)}
+.plan-inspector.valida{border-left-color:var(--verde)}
+.plan-inspector.alerta{border-left-color:var(--ambar); background:var(--ambar-claro)}
+.plan-inspector-meta{line-height:1.4}
+.plan-inspector ul{font-size:.72rem; color:var(--tinta-suave); margin:8px 0 0; padding-left:17px}
+.plan-inspector li{margin:3px 0}
+.plan-inspector li.ok{color:var(--verde)}
+.plan-cols{scroll-snap-type:x proximity; align-items:stretch}
+.plan-col{scroll-snap-align:start; min-width:230px; max-width:250px; transition:border-color .15s,box-shadow .15s,transform .15s}
+.plan-col.arrastre-sobre{border-color:var(--azul); box-shadow:0 0 0 3px var(--azul-claro); transform:translateY(-2px)}
+.plan-col .pc-progreso{height:7px; margin:0 10px; border-radius:99px; background:var(--cuadricula); overflow:hidden}
+.plan-col .pc-progreso i{display:block; height:100%; width:var(--pc-pct); background:var(--verde); border-radius:99px; transition:width .2s}
+.plan-col .pc-progreso.tope i{background:var(--rojo)}
+.plan-col .pc-disponible{padding:4px 10px 6px; font:500 .65rem "IBM Plex Mono",monospace; color:var(--tinta-suave); text-align:right}
+.plan-item{position:relative; cursor:grab; transition:opacity .12s,transform .12s,box-shadow .12s}
+.plan-item:active{cursor:grabbing}
+.plan-item.arrastrando{opacity:.35; transform:scale(.97)}
+.plan-item.valida{background:#F6FBF7; border-color:#A8D1B7}
+.plan-item.bloq{background:var(--ambar-claro); border-color:#E0B56D}
+.plan-item.seleccionada{outline:2px solid var(--azul); outline-offset:2px}
+.plan-item .pi-acc{display:flex; flex-direction:column; gap:1px}
+.plan-item .pi-acc button{width:24px; min-height:21px; padding:0; border:0; background:none; color:var(--tinta-suave); cursor:pointer; line-height:1}
+.plan-item .pi-acc button:hover:not(:disabled){color:var(--azul); background:var(--azul-claro)}
+.plan-item .pi-acc button:disabled{opacity:.25; cursor:not-allowed}
+.plan-item .pi-drag{font-size:.72rem; color:var(--tinta-suave); letter-spacing:-.18em; padding-right:3px; user-select:none}
+.plan-item .pi-warn{line-height:1.35}
+.plan-col .pc-vacia{margin:8px; padding:12px 8px; border:1px dashed var(--cuadricula); border-radius:var(--radio);
+  text-align:center; font-size:.72rem; color:var(--tinta-suave)}
+#btnPlanDeshacer:disabled{opacity:.45; cursor:not-allowed}
+@media(max-width:820px){.plan-dashboard{grid-template-columns:1fr}.plan-dash-cab{flex-wrap:wrap}}
+
 /* ---------- Impresión ---------- */
 @page{size:A4 portrait; margin:12mm}
 
@@ -1119,7 +1166,8 @@ details.gen-avanzado[open] summary::before{content:"– "}
   body.imprimir-plan #panelTendencias,
   body.imprimir-plan #panelGenerador,
   body.imprimir-plan footer{display:none!important}
-  body.imprimir-plan .plan-acciones{display:none}
+  body.imprimir-plan .plan-acciones,
+  body.imprimir-plan .plan-dashboard{display:none}
   body.imprimir-plan #panelPlaneador .gen-ayuda{display:none}
   body.imprimir-plan .plan-cols{
     display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;
@@ -2283,19 +2331,25 @@ body.imprimiendo #printAll{display:block}
   <!-- Planeador de semestres futuros -->
   <section class="panel" id="panelPlaneador" aria-label="Planear los semestres que faltan">
     <div class="titulo"><h2>Planear lo que falta</h2><span class="dato" id="planResumen"></span></div>
-    <details class="ayuda-plegable" style="padding:12px 16px 0"><summary>Agrega a cada semestre las materias que piensas ver</summary><p class="gen-ayuda">
-      Agrega a cada semestre las materias que piensas ver. El nombre por defecto de cada columna
-      es el periodo académico real (partiendo de <span class="mono">2026-2</span>), pero lo puedes
-      editar. Si a alguna materia le falta un prerrequisito o créditos que todavía no pusiste antes,
-      queda marcada en ámbar (no se bloquea: puede que ya la tengas homologada). Las materias de
-      nivelación no aparecen aquí, y en «+ agregar materia…» solo se ofrecen las que ya cumplen
-      prerrequisitos con lo que llevas marcado. Los semestres se colorean en degradado según su orden (del primero al último, el puntito de su
-      cabecera): en el pensum de arriba las materias planeadas aparecen pintadas con ese color
-      y la etiqueta <span class="mono">P1</span>, <span class="mono">P2</span>…
+    <details class="ayuda-plegable" style="padding:12px 16px 0"><summary>Cómo organizar los próximos semestres</summary><p class="gen-ayuda">
+      Arrastra las materias entre columnas o usa sus flechas para moverlas. Cada semestre muestra sus créditos y valida los prerrequisitos contra lo aprobado y los semestres anteriores. Las alertas no bloquean el plan porque podrías tener homologaciones no registradas.
     </p></details>
+    <div class="plan-dashboard">
+      <section class="plan-recomendadas" aria-labelledby="planRecTitulo">
+        <div class="plan-dash-cab"><div><h3 id="planRecTitulo">Recomendadas para el próximo semestre</h3><p id="planRecMeta">Calculadas según prerrequisitos, créditos y materias que desbloquean.</p></div>
+          <button type="button" id="btnPlanAgregarRec">Agregar recomendadas</button></div>
+        <div class="plan-rec-lista" id="planRecomendadas"></div>
+      </section>
+      <aside class="plan-inspector" id="planInspector" aria-live="polite">
+        <h3 id="planInspectorTitulo">Selecciona una materia</h3>
+        <p class="plan-inspector-meta" id="planInspectorMeta">Aquí verás sus prerrequisitos y por qué puede o no ir en ese semestre.</p>
+        <ul id="planInspectorReq"></ul>
+      </aside>
+    </div>
     <div class="plan-cols" id="planCols"></div>
     <div class="plan-acciones">
-      <button type="button" id="btnPlanAuto">Autocompletar</button>
+      <button type="button" id="btnPlanAuto">Autocompletar plan</button>
+      <button type="button" id="btnPlanDeshacer" disabled>↶ Deshacer</button>
       <button type="button" id="btnImprimirPlan" class="primario" title="Imprime solo el plan; en el diálogo puedes elegir «Guardar como PDF»">Imprimir plan</button>
       <label class="plan-tope" for="planTopeGlobal">
         Máx. créditos/semestre
@@ -5895,6 +5949,28 @@ const planAlmacen = {
 };
 let PLAN = planAlmacen.leer();
 
+/* Historial en memoria para deshacer cambios del tablero. Se guarda una copia
+   antes de cada mutación; la persistencia principal sigue en localStorage. */
+const PLAN_HISTORIAL=[];
+let PLAN_SELECCION=null;
+function copiaPlan(){ return {plan:JSON.parse(JSON.stringify(PLAN)),tope:TOPE_PLAN}; }
+function registrarCambioPlan(){
+  PLAN_HISTORIAL.push(copiaPlan());
+  if(PLAN_HISTORIAL.length>30) PLAN_HISTORIAL.shift();
+  actualizarDeshacerPlan();
+}
+function actualizarDeshacerPlan(){
+  const b=$("#btnPlanDeshacer"); if(b) b.disabled=!PLAN_HISTORIAL.length;
+}
+function guardarYPintarPlan(){ planAlmacen.guardar(PLAN); pintarPlaneador(); }
+function deshacerPlan(){
+  const prev=PLAN_HISTORIAL.pop(); if(!prev) return;
+  PLAN=prev.plan; guardarTopePlan(prev.tope);
+  const inp=$("#planTopeGlobal"); if(inp) inp.value=TOPE_PLAN;
+  planAlmacen.guardar(PLAN); pintarPlaneador(); actualizarDeshacerPlan();
+  evento('deshacer_cambio_plan');
+}
+
 /* ================= Topes de créditos del planeador =================
    TOPE_PLAN es el tope global; cada semestre puede sobrescribirlo con su
    propio campo `tope`. TOPE_CREDITOS (24) se queda intacto para el aviso del
@@ -5914,10 +5990,10 @@ const topeDe = sem => (Number.isFinite(sem.tope) && sem.tope >= 1) ? sem.tope : 
 
 /* Las materias de nivelación (sem 0) no forman parte del plan profesional:
    quedan fuera del planeador, del autocompletar y del selector de agregar. */
-const esNivelacion = id => {
+function esNivelacion(id){
   const d = PENSUM[id];
   return !!d && d.sem === 0;
-};
+}
 
 function itemsPlaneables(){
   const out = [];
@@ -5969,6 +6045,84 @@ function evaluarEnPlan(id, semIdx){
   return {ok: faltan.length===0 && !ca, faltan, ca};
 }
 
+const puntajePlan = it => (it.tipo==="asig" ? 50 + alcance(it.id)*40 : 10) + it.cr*3 + Math.max(0,11-(it.sem||10))*2;
+
+function recomendacionesPlan(){
+  if(!PLAN.length) return [];
+  const usados=new Set(PLAN.flatMap(s=>s.items));
+  const capacidad=Math.max(0,topeDe(PLAN[0])-PLAN[0].items.reduce((t,id)=>t+(itemPorId(id)?.cr||0),0));
+  return itemsPlaneables()
+    .filter(it=>!APROBADAS.has(it.id)&&!usados.has(it.id))
+    .filter(it=>!(it.tipo==="ranura"&&asignacionRanuras().has(it.id)))
+    .filter(it=>evaluarEnPlan(it.id,0).ok&&it.cr<=capacidad)
+    .sort((a,b)=>puntajePlan(b)-puntajePlan(a)||a.sem-b.sem||a.nom.localeCompare(b.nom,"es"));
+}
+
+function pintarRecomendacionesPlan(){
+  const cont=$("#planRecomendadas"), meta=$("#planRecMeta"), btn=$("#btnPlanAgregarRec");
+  if(!cont||!PLAN.length) return;
+  const rec=recomendacionesPlan().slice(0,8);
+  const usados=PLAN[0].items.reduce((t,id)=>t+(itemPorId(id)?.cr||0),0), libres=Math.max(0,topeDe(PLAN[0])-usados);
+  meta.textContent=`${PLAN[0].nombre}: ${libres} créditos disponibles. Se priorizan materias que desbloquean otras.`;
+  cont.replaceChildren(); btn.disabled=!rec.length;
+  if(!rec.length){
+    const p=document.createElement("span"); p.className="plan-rec-vacio";
+    p.textContent=libres?"No hay más materias habilitadas para este semestre.":"El semestre alcanzó su límite de créditos.";
+    cont.appendChild(p); return;
+  }
+  for(const it of rec){
+    const b=document.createElement("button"); b.type="button"; b.className="plan-rec"; b.dataset.id=it.id;
+    b.innerHTML=`${esc(it.nom)}<small>${it.cr} cr · desbloquea ${it.tipo==="asig"?alcance(it.id):0}</small>`;
+    b.addEventListener("click",()=>inspeccionarItemPlan(it.id,0)); cont.appendChild(b);
+  }
+}
+
+function inspeccionarItemPlan(id,semIdx){
+  const it=itemPorId(id); if(!it) return;
+  PLAN_SELECCION={id,semIdx};
+  document.querySelectorAll(".plan-item").forEach(e=>e.classList.toggle("seleccionada",e.dataset.id===id));
+  document.querySelectorAll(".plan-rec").forEach(e=>e.classList.toggle("activa",e.dataset.id===id));
+  const ev=evaluarEnPlan(id,semIdx), previos=codigosHastaPlan(semIdx), panel=$("#planInspector"), lista=$("#planInspectorReq");
+  panel.classList.toggle("valida",ev.ok); panel.classList.toggle("alerta",!ev.ok);
+  $("#planInspectorTitulo").textContent=it.nom;
+  $("#planInspectorMeta").textContent=`${it.id} · ${it.cr} cr · ${ev.ok?"Puede ir en este semestre":"Tiene requisitos pendientes"}`;
+  lista.replaceChildren();
+  const agrega=(texto,ok)=>{ const li=document.createElement("li"); li.textContent=texto; if(ok)li.className="ok"; lista.appendChild(li); };
+  for(const req of (it.req||[])){
+    const ops=[].concat(req), ok=ops.some(x=>previos.has(x));
+    agrega(`${ok?"✓ ":"Pendiente: "}${ops.map(nombrePlan).join(" o ")}`,ok);
+  }
+  if(it.ca){
+    const tengo=creditosHastaPlan(semIdx)[it.ca.comp]||0, ok=tengo>=it.ca.n;
+    const comp=it.ca.comp==="TOT"?"del plan":(NOMBRE_COMP[it.ca.comp]||it.ca.comp).toLowerCase();
+    agrega(`${ok?"✓ ":"Pendiente: "}${it.ca.n} créditos ${comp} (${tengo}/${it.ca.n})`,ok);
+  }
+  if(!lista.children.length) agrega("Sin prerrequisitos registrados.",true);
+}
+
+function moverItemPlan(id,desde,hacia){
+  if(desde===hacia||!PLAN[desde]||!PLAN[hacia]) return;
+  registrarCambioPlan();
+  PLAN[desde].items=PLAN[desde].items.filter(x=>x!==id);
+  if(!PLAN[hacia].items.includes(id)) PLAN[hacia].items.push(id);
+  PLAN_SELECCION={id,semIdx:hacia}; guardarYPintarPlan();
+  evento('mover_materia_plan',{id,desde,hacia});
+}
+
+function elegirCandidatasPlan(candidatas,capacidad){
+  const dp=Array(capacidad+1).fill(null); dp[0]={p:0,items:[]};
+  for(const it of candidatas){
+    for(let c=capacidad;c>=it.cr;c--){
+      const ant=dp[c-it.cr]; if(!ant) continue;
+      const cand={p:ant.p+puntajePlan(it),items:[...ant.items,it]};
+      if(!dp[c]||cand.p>dp[c].p) dp[c]=cand;
+    }
+  }
+  let mejor=dp[0];
+  for(let c=1;c<=capacidad;c++) if(dp[c]&&(!mejor||dp[c].p>mejor.p||(dp[c].p===mejor.p&&c>mejor.items.reduce((t,x)=>t+x.cr,0)))) mejor=dp[c];
+  return mejor?.items||[];
+}
+
 function pintarPlaneador(){
   const cont = $("#planCols"); if(!cont) return;
   cont.innerHTML = "";
@@ -5976,7 +6130,13 @@ function pintarPlaneador(){
   let totalCr = 0;
 
   PLAN.forEach((sem, i)=>{
-    const col = document.createElement("div"); col.className="plan-col";
+    const col = document.createElement("div"); col.className="plan-col"; col.dataset.indice=String(i);
+    col.addEventListener("dragover",e=>{ e.preventDefault(); e.dataTransfer.dropEffect="move"; col.classList.add("arrastre-sobre"); });
+    col.addEventListener("dragleave",e=>{ if(!col.contains(e.relatedTarget)) col.classList.remove("arrastre-sobre"); });
+    col.addEventListener("drop",e=>{
+      e.preventDefault(); col.classList.remove("arrastre-sobre");
+      try{ const d=JSON.parse(e.dataTransfer.getData("text/plain")); moverItemPlan(d.id,d.desde,i); }catch(_){ }
+    });
     const tope    = topeDe(sem);
     const credCol = sem.items.reduce((t,id)=>t+(itemPorId(id)?.cr||0),0);
     totalCr += credCol;
@@ -5997,42 +6157,57 @@ function pintarPlaneador(){
           title="Máximo de créditos para este semestre">
       </span>
       <button type="button" class="pc-quitar" title="Quitar este semestre" aria-label="Quitar semestre">✕</button>
-    </div>`;
+    </div>
+    <div class="pc-progreso ${credCol>tope?'tope':''}" style="--pc-pct:${Math.min(100,credCol/tope*100)}%"><i></i></div>
+    <div class="pc-disponible">${credCol>tope?`${credCol-tope} cr por encima`:`${tope-credCol} cr disponibles`}</div>`;
 
     col.querySelector(".pc-nombre").addEventListener("change", e=>{
+      registrarCambioPlan();
       sem.nombre = e.target.value || etiquetaPeriodo(i); planAlmacen.guardar(PLAN);
+      actualizarDeshacerPlan();
     });
 
     /* Cambiar el tope de un semestre recalcula el plan entero: el autocompletado
        vuelve a repartir las materias respetando el nuevo techo. */
     col.querySelector(".pc-tope").addEventListener("change", e=>{
       const v = Math.max(1, Math.min(60, Math.round(Number(e.target.value)||TOPE_PLAN)));
-      sem.tope = v;
+      registrarCambioPlan(); sem.tope = v;
       planAlmacen.guardar(PLAN);
-      autocompletarPlan();                        // ya llama a pintarPlaneador()
+      autocompletarPlan({guardarHistorial:false});
       evento('cambiar_tope_semestre_plan', {tope:v, semestre:i});
     });
 
     col.querySelector(".pc-quitar").addEventListener("click", ()=>{
       if(sem.items.length && !confirm("Este semestre tiene materias. ¿Quitarlo de todas formas?")) return;
-      PLAN.splice(i,1);
+      registrarCambioPlan(); PLAN.splice(i,1);
       if(!PLAN.length) PLAN.push({nombre: etiquetaPeriodo(0), items:[]});
-      planAlmacen.guardar(PLAN); pintarPlaneador();
+      guardarYPintarPlan();
     });
 
+    if(!sem.items.length){
+      const vacia=document.createElement("div"); vacia.className="pc-vacia"; vacia.textContent="Arrastra materias aquí o agrégalas con el selector."; col.appendChild(vacia);
+    }
     for(const id of sem.items){
       const it = itemPorId(id); if(!it) continue;
       const ev = evaluarEnPlan(id, i);
       const div = document.createElement("div");
-      div.className = `plan-item comp-${it.comp}${ev.ok?"":" bloq"}`;
+      div.className = `plan-item comp-${it.comp} ${ev.ok?"valida":"bloq"}${PLAN_SELECCION?.id===id?" seleccionada":""}`;
+      div.dataset.id=id; div.dataset.semestre=String(i); div.draggable=true; div.tabIndex=0;
+      div.setAttribute("role","button"); div.setAttribute("aria-label",`${it.nom}. ${ev.ok?"Válida":"Con requisitos pendientes"}. Arrastra para mover.`);
       const warn = ev.ok ? "" : `<span class="pi-warn">${
         ev.faltan.length ? "Falta antes: "+ev.faltan.map(listaOps).join(", ") : ""
       }${ev.ca ? " "+textoCA(ev.ca) : ""}</span>`;
-      div.innerHTML = `<span class="pi-t"><b>${esc(it.nom)}</b><span>${it.tipo==="asig"?id+" · ":""}${it.cr} cr</span>${warn}</span>
-        <button type="button" class="pi-x" aria-label="Quitar ${esc(it.nom)}">✕</button>`;
-      div.querySelector(".pi-x").addEventListener("click", ()=>{
-        sem.items = sem.items.filter(x=>x!==id);
-        planAlmacen.guardar(PLAN); pintarPlaneador();
+      div.innerHTML = `<span class="pi-drag" aria-hidden="true">⠿</span><span class="pi-t"><b>${esc(it.nom)}</b><span>${it.tipo==="asig"?id+" · ":""}${it.cr} cr · ${ev.ok?"válida":"revisar"}</span>${warn}</span>
+        <span class="pi-acc"><button type="button" class="pi-ant" title="Mover al semestre anterior" aria-label="Mover ${esc(it.nom)} al semestre anterior" ${i===0?"disabled":""}>←</button><button type="button" class="pi-sig" title="Mover al semestre siguiente" aria-label="Mover ${esc(it.nom)} al semestre siguiente" ${i===PLAN.length-1?"disabled":""}>→</button><button type="button" class="pi-x" aria-label="Quitar ${esc(it.nom)}">✕</button></span>`;
+      div.addEventListener("click",e=>{ if(!e.target.closest("button")) inspeccionarItemPlan(id,i); });
+      div.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){ e.preventDefault(); inspeccionarItemPlan(id,i); } });
+      div.addEventListener("dragstart",e=>{ div.classList.add("arrastrando"); e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain",JSON.stringify({id,desde:i})); });
+      div.addEventListener("dragend",()=>{ div.classList.remove("arrastrando"); document.querySelectorAll(".plan-col.arrastre-sobre").forEach(x=>x.classList.remove("arrastre-sobre")); });
+      div.querySelector(".pi-ant").addEventListener("click",()=>moverItemPlan(id,i,i-1));
+      div.querySelector(".pi-sig").addEventListener("click",()=>moverItemPlan(id,i,i+1));
+      div.querySelector(".pi-x").addEventListener("click",()=>{
+        registrarCambioPlan(); sem.items=sem.items.filter(x=>x!==id); if(PLAN_SELECCION?.id===id) PLAN_SELECCION=null;
+        guardarYPintarPlan();
       });
       col.appendChild(div);
     }
@@ -6061,8 +6236,8 @@ function pintarPlaneador(){
     }
     sel.addEventListener("change", ()=>{
       if(!sel.value) return;
-      sem.items.push(sel.value);
-      planAlmacen.guardar(PLAN); pintarPlaneador();
+      registrarCambioPlan(); sem.items.push(sel.value); PLAN_SELECCION={id:sel.value,semIdx:i};
+      guardarYPintarPlan();
       evento('agregar_a_plan_futuro', {id: sel.value, semestre: i});
     });
     col.appendChild(sel);
@@ -6101,6 +6276,8 @@ function pintarPlaneador(){
   });
 
   $("#planResumen").textContent = `${PLAN.length} semestre(s) planeados · ${totalCr} créditos en total`;
+  pintarRecomendacionesPlan(); actualizarDeshacerPlan();
+  if(PLAN_SELECCION&&itemPorId(PLAN_SELECCION.id)) inspeccionarItemPlan(PLAN_SELECCION.id,Math.min(PLAN_SELECCION.semIdx,PLAN.length-1));
 
   /* Cada vez que el plan cambia, la malla del pensum se repinta para que las
      materias planeadas aparezcan con su color y su etiqueta P1, P2… así el
@@ -6108,54 +6285,51 @@ function pintarPlaneador(){
   pintarAvance();
 }
 
-/* Reparte de una vez todo lo pendiente, semestre a semestre, priorizando lo
-   que más desbloquea (mismo criterio que el orden "prioridad" del catálogo) y
-   sin pasarse del tope de créditos de cada semestre (el suyo si lo tiene, si
-   no el global). Conserva los nombres de semestres que ya existían y crea los
-   que hagan falta. */
-function autocompletarPlan(){
-  for(const s of PLAN) s.items = [];
-  let pendientes = itemsPlaneables()
-    .filter(it => !APROBADAS.has(it.id))
-    .filter(it => !(it.tipo==="ranura" && asignacionRanuras().has(it.id)));
-
-  let i = 0, vueltasSinAvance = 0;
-  while(pendientes.length && vueltasSinAvance <= 2){
-    if(!PLAN[i]) PLAN.push({nombre: etiquetaPeriodo(PLAN.length), items:[]});
-    const sem  = PLAN[i];
-    const tope = topeDe(sem);
-    let credCol = 0;
-    const candidatas = pendientes
-      .filter(it => evaluarEnPlan(it.id, i).ok)
-      .sort((a,b)=> (b.tipo==="asig"?alcance(b.id):0) - (a.tipo==="asig"?alcance(a.id):0));
-    let avanzo = false;
-    for(const it of candidatas){
-      if(credCol + it.cr > tope) continue;
-      sem.items.push(it.id); credCol += it.cr; avanzo = true;
-      pendientes = pendientes.filter(p=>p.id!==it.id);
-    }
-    vueltasSinAvance = avanzo ? 0 : vueltasSinAvance+1;
-    i++;
+/* Reconstruye el plan con una selección tipo mochila por semestre. Primero
+   prioriza las materias que más cadenas desbloquean y después aprovecha el
+   espacio disponible, sin poner prerrequisitos en el mismo semestre. */
+function autocompletarPlan({guardarHistorial=true}={}){
+  if(guardarHistorial) registrarCambioPlan();
+  const base=PLAN.map(s=>({nombre:s.nombre,tope:s.tope}));
+  for(const s of PLAN) s.items=[];
+  let pendientes=itemsPlaneables()
+    .filter(it=>!APROBADAS.has(it.id))
+    .filter(it=>!(it.tipo==="ranura"&&asignacionRanuras().has(it.id)));
+  let i=0;
+  while(pendientes.length&&i<24){
+    if(!PLAN[i]) PLAN.push({nombre:base[i]?.nombre||etiquetaPeriodo(i),items:[],...(base[i]?.tope?{tope:base[i].tope}:{})});
+    const sem=PLAN[i], candidatas=pendientes.filter(it=>evaluarEnPlan(it.id,i).ok);
+    const elegidas=elegirCandidatasPlan(candidatas,topeDe(sem));
+    if(!elegidas.length) break;
+    sem.items=elegidas.map(it=>it.id);
+    const ids=new Set(sem.items); pendientes=pendientes.filter(it=>!ids.has(it.id)); i++;
   }
-  if(pendientes.length) alert(
-    `${pendientes.length} materia(s) no se pudieron ubicar automáticamente ` +
-    `(puede que su prerrequisito no esté ni aprobado ni en el plan). Agrégalas a mano.`
-  );
-  planAlmacen.guardar(PLAN); pintarPlaneador();
-  evento('autocompletar_plan_futuro', {semestres: PLAN.length});
+  while(PLAN.length>1&&!PLAN[PLAN.length-1].items.length) PLAN.pop();
+  if(pendientes.length) alert(`${pendientes.length} materia(s) no se pudieron ubicar automáticamente. Revisa sus prerrequisitos o el límite de créditos.`);
+  PLAN_SELECCION=null; planAlmacen.guardar(PLAN); pintarPlaneador();
+  evento('autocompletar_plan_futuro',{semestres:PLAN.length,pendientes:pendientes.length});
 }
 
-$("#btnPlanAuto").addEventListener("click", autocompletarPlan);
-$("#btnPlanSemestre").addEventListener("click", ()=>{
-  const idx = PLAN.length;
-  PLAN.push({nombre: etiquetaPeriodo(idx), items:[]});
-  planAlmacen.guardar(PLAN); pintarPlaneador();
-  evento('agregar_semestre_plan', {indice: idx, periodo: etiquetaPeriodo(idx)});
+function agregarRecomendadasPlan(){
+  const rec=recomendacionesPlan(); if(!rec.length) return;
+  const usados=PLAN[0].items.reduce((t,id)=>t+(itemPorId(id)?.cr||0),0);
+  const elegidas=elegirCandidatasPlan(rec,Math.max(0,topeDe(PLAN[0])-usados)); if(!elegidas.length) return;
+  registrarCambioPlan(); PLAN[0].items.push(...elegidas.map(it=>it.id));
+  PLAN_SELECCION={id:elegidas[0].id,semIdx:0}; guardarYPintarPlan();
+  evento('agregar_recomendadas_plan',{materias:elegidas.length});
+}
+
+$("#btnPlanAuto").addEventListener("click",()=>autocompletarPlan());
+$("#btnPlanDeshacer").addEventListener("click",deshacerPlan);
+$("#btnPlanAgregarRec").addEventListener("click",agregarRecomendadasPlan);
+$("#btnPlanSemestre").addEventListener("click",()=>{
+  registrarCambioPlan(); const idx=PLAN.length;
+  PLAN.push({nombre:etiquetaPeriodo(idx),items:[]}); guardarYPintarPlan();
+  evento('agregar_semestre_plan',{indice:idx,periodo:etiquetaPeriodo(idx)});
 });
-$("#btnPlanVaciar").addEventListener("click", ()=>{
+$("#btnPlanVaciar").addEventListener("click",()=>{
   if(!confirm("Se borrará todo el plan de semestres futuros. ¿Sigo?")) return;
-  PLAN = [{nombre: etiquetaPeriodo(0), items:[]}];
-  planAlmacen.guardar(PLAN); pintarPlaneador();
+  registrarCambioPlan(); PLAN=[{nombre:etiquetaPeriodo(0),items:[]}]; PLAN_SELECCION=null; guardarYPintarPlan();
 });
 
 /* Tope global del planeador. Al cambiarlo, los semestres que no tenían tope
@@ -6166,9 +6340,8 @@ $("#btnPlanVaciar").addEventListener("click", ()=>{
   inp.value = TOPE_PLAN;
   inp.addEventListener("change", ()=>{
     const v = Math.max(1, Math.min(60, Math.round(Number(inp.value)||TOPE_CREDITOS)));
-    inp.value = v;
-    guardarTopePlan(v);
-    autocompletarPlan();
+    registrarCambioPlan(); inp.value=v; guardarTopePlan(v);
+    autocompletarPlan({guardarHistorial:false});
     evento('cambiar_tope_global_plan', {tope:v});
   });
 })();
