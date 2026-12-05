@@ -522,7 +522,7 @@ footer a{color:var(--azul)}
 .malla .caja{
   border:1.5px solid var(--cuadricula); border-left-width:4px; border-radius:4px;
   background:var(--blanco); padding:5px 6px; cursor:pointer; text-align:left; font:inherit;
-  display:block; width:100%; line-height:1.2;
+  display:block; width:100%; line-height:1.2; user-select:none; touch-action:manipulation;
 }
 .malla .caja:hover{border-color:var(--tinta-suave)}
 .malla .caja.seleccionada{outline:3px solid #E09A1A; outline-offset:2px; opacity:1!important; z-index:4}
@@ -2280,7 +2280,7 @@ body.imprimiendo #printAll{display:block}
       <div class="malla2d-cab">
         <div>
           <h3 id="malla2dTitulo">Malla de prerrequisitos</h3>
-          <p>Selecciona una materia para ver toda la cadena anterior y las materias que desbloquea.</p>
+          <p>Un clic selecciona o deselecciona. Haz doble clic para mostrar toda la cadena anterior y las materias que desbloquea.</p>
         </div>
         <div class="malla2d-controles">
           <label class="sr-only" for="malla2dBuscar">Buscar asignatura</label>
@@ -2293,9 +2293,9 @@ body.imprimiendo #printAll{display:block}
       <div class="malla2d-detalle" id="malla2dDetalle" aria-live="polite">
         <div>
           <h4 id="malla2dDetalleTitulo">Selecciona una asignatura</h4>
-          <div class="malla2d-meta" id="malla2dDetalleMeta">Puedes tocar cualquier tarjeta de la malla.</div>
+          <div class="malla2d-meta" id="malla2dDetalleMeta">Un clic selecciona; el doble clic muestra conexiones.</div>
         </div>
-        <div class="malla2d-resumen" id="malla2dResumen">Las materias no relacionadas se atenuarán para que las conexiones sean fáciles de seguir.</div>
+        <div class="malla2d-resumen" id="malla2dResumen">Selecciona una materia con un clic. Sus relaciones solo aparecerán después de hacer doble clic.</div>
         <button type="button" id="malla2dAprobar" hidden>Marcar como aprobada</button>
       </div>
       <div class="malla-scroll" id="mallaScroll">
@@ -2314,7 +2314,7 @@ body.imprimiendo #printAll{display:block}
         <span><i style="border-color:#147A46"></i>Cadena de prerrequisitos</span>
         <span><i style="border-color:#2B72B8"></i>Materias que desbloquea</span>
         <span><i style="border-color:#718078;border-style:dashed"></i>Línea discontinua: alternativa «o»</span>
-        <span>Las conexiones incluyen relaciones directas e indirectas.</span>
+        <span>Las conexiones aparecen únicamente al hacer doble clic.</span>
       </div>
     </section>
     <div class="leyenda">
@@ -4315,7 +4315,7 @@ function actualizarAvance3D(){
 }
 
 /* ================= Malla 2D de prerrequisitos ================= */
-const MALLA2D={seleccion:null,grafo:null,relaciones:null,observer:null,raf:0};
+const MALLA2D={seleccion:null,grafo:null,relaciones:null,relacionesVisibles:false,observer:null,raf:0,clickTimer:null};
 
 function grafoMalla2D(){
   if(MALLA2D.grafo) return MALLA2D.grafo;
@@ -4396,15 +4396,19 @@ function dibujarConexionesMalla2D(rel){
   });
 }
 
-function pintarDetalleMalla2D(id,rel){
+function pintarDetalleMalla2D(id,rel=null){
   const d=PENSUM[id]||RANURA[id], esRanura=!!RANURA[id]; if(!d) return;
   const cubiertas=asignacionRanuras();
   const ev=esRanura?evaluarRanura(d,cubiertas):evaluar(id);
   $("#malla2dDetalleTitulo").textContent=d.nom;
   const estado=ev.estado==="aprobada"?"Aprobada":ev.estado==="libre"?"Disponible":"Bloqueada";
   $("#malla2dDetalleMeta").textContent=`${id} · ${d.cr} cr · ${d.sem===0?"Nivelación":"Semestre "+ROMANOS[d.sem]} · ${estado}`;
-  const directos=grafoMalla2D().padres.get(id)?.size||0, abre=grafoMalla2D().hijos.get(id)?.size||0;
-  $("#malla2dResumen").innerHTML=`<b>${rel.prerrequisitos.size}</b> prerrequisitos en la cadena (${directos} directos) · <b>${rel.desbloqueadas.size}</b> materias desbloqueadas (${abre} directas).`;
+  if(rel){
+    const directos=grafoMalla2D().padres.get(id)?.size||0, abre=grafoMalla2D().hijos.get(id)?.size||0;
+    $("#malla2dResumen").innerHTML=`<b>${rel.prerrequisitos.size}</b> prerrequisitos en la cadena (${directos} directos) · <b>${rel.desbloqueadas.size}</b> materias desbloqueadas (${abre} directas).`;
+  }else{
+    $("#malla2dResumen").textContent="Materia seleccionada. Haz doble clic sobre su tarjeta para mostrar sus prerrequisitos y las materias que desbloquea.";
+  }
   const boton=$("#malla2dAprobar"); boton.hidden=false; boton.disabled=false;
   boton.classList.toggle("desmarcar",ev.estado==="aprobada");
   if(esRanura&&ev.cubre){
@@ -4415,44 +4419,57 @@ function pintarDetalleMalla2D(id,rel){
   }
 }
 
-function seleccionarMalla2D(id,{centrar=false}={}){
+function seleccionarMalla2D(id,{centrar=false,mostrarRelaciones=false,alternar=false}={}){
   const caja=document.querySelector(`#malla .caja[data-id="${id}"]`); if(!caja) return;
-  MALLA2D.seleccion=id; const rel=relacionesMalla2D(id); MALLA2D.relaciones=rel;
-  const malla=$("#malla"); malla.classList.add("con-seleccion");
+  if(alternar&&MALLA2D.seleccion===id){ limpiarSeleccionMalla2D(); return; }
+  MALLA2D.seleccion=id; MALLA2D.relacionesVisibles=mostrarRelaciones;
+  const rel=mostrarRelaciones?relacionesMalla2D(id):null; MALLA2D.relaciones=rel;
+  const malla=$("#malla"); malla.classList.toggle("con-seleccion",mostrarRelaciones);
   malla.querySelectorAll(".caja").forEach(b=>{
     const bid=b.dataset.id;
     b.classList.toggle("seleccionada",bid===id);
-    b.classList.toggle("prerrequisito",rel.prerrequisitos.has(bid));
-    b.classList.toggle("desbloqueada",rel.desbloqueadas.has(bid));
-    b.classList.toggle("no-relacionada",bid!==id&&!rel.prerrequisitos.has(bid)&&!rel.desbloqueadas.has(bid));
+    b.classList.toggle("prerrequisito",!!rel&&rel.prerrequisitos.has(bid));
+    b.classList.toggle("desbloqueada",!!rel&&rel.desbloqueadas.has(bid));
+    b.classList.toggle("no-relacionada",!!rel&&bid!==id&&!rel.prerrequisitos.has(bid)&&!rel.desbloqueadas.has(bid));
   });
   const sel=$("#malla2dBuscar"); if(sel.value!==id) sel.value=id;
   $("#malla2dLimpiar").hidden=false;
-  pintarDetalleMalla2D(id,rel); dibujarConexionesMalla2D(rel);
+  pintarDetalleMalla2D(id,rel);
+  if(rel) dibujarConexionesMalla2D(rel); else $("#mallaLineas").replaceChildren();
   if(centrar){
     const scroll=$("#mallaScroll"), rc=caja.getBoundingClientRect(), rs=scroll.getBoundingClientRect();
     scroll.scrollTo({left:Math.max(0,scroll.scrollLeft+rc.left-rs.left-scroll.clientWidth/2+rc.width/2),behavior:"smooth"});
   }
 }
 
+function programarSeleccionMalla2D(id){
+  clearTimeout(MALLA2D.clickTimer);
+  MALLA2D.clickTimer=setTimeout(()=>{ MALLA2D.clickTimer=null; seleccionarMalla2D(id,{alternar:true}); },230);
+}
+function mostrarRelacionesMalla2D(id){
+  clearTimeout(MALLA2D.clickTimer); MALLA2D.clickTimer=null;
+  seleccionarMalla2D(id,{mostrarRelaciones:true});
+}
+
 function limpiarSeleccionMalla2D(){
-  MALLA2D.seleccion=null; MALLA2D.relaciones=null;
+  clearTimeout(MALLA2D.clickTimer); MALLA2D.clickTimer=null;
+  MALLA2D.seleccion=null; MALLA2D.relaciones=null; MALLA2D.relacionesVisibles=false;
   const malla=$("#malla"); malla.classList.remove("con-seleccion");
   malla.querySelectorAll(".caja").forEach(b=>b.classList.remove("seleccionada","prerrequisito","desbloqueada","no-relacionada"));
   $("#mallaLineas").replaceChildren(); $("#malla2dBuscar").value=""; $("#malla2dLimpiar").hidden=true;
   $("#malla2dDetalleTitulo").textContent="Selecciona una asignatura";
-  $("#malla2dDetalleMeta").textContent="Puedes tocar cualquier tarjeta de la malla.";
-  $("#malla2dResumen").textContent="Las materias no relacionadas se atenuarán para que las conexiones sean fáciles de seguir.";
+  $("#malla2dDetalleMeta").textContent="Un clic selecciona; el doble clic muestra conexiones.";
+  $("#malla2dResumen").textContent="Selecciona una materia con un clic. Sus relaciones solo aparecerán después de hacer doble clic.";
   $("#malla2dAprobar").hidden=true;
 }
 
 function actualizarMalla2D(){
   poblarBuscadorMalla2D();
   if(!MALLA2D.observer&&window.ResizeObserver){
-    MALLA2D.observer=new ResizeObserver(()=>{ if(MALLA2D.relaciones) dibujarConexionesMalla2D(MALLA2D.relaciones); });
+    MALLA2D.observer=new ResizeObserver(()=>{ if(MALLA2D.relacionesVisibles&&MALLA2D.relaciones) dibujarConexionesMalla2D(MALLA2D.relaciones); });
     MALLA2D.observer.observe($("#mallaRed"));
   }
-  if(MALLA2D.seleccion) seleccionarMalla2D(MALLA2D.seleccion);
+  if(MALLA2D.seleccion) seleccionarMalla2D(MALLA2D.seleccion,{mostrarRelaciones:MALLA2D.relacionesVisibles});
   else $("#mallaLineas").replaceChildren();
 }
 
@@ -4537,12 +4554,13 @@ function cajaAsignatura(cod, d, enHorario, planIdx){
   b.classList.add(ev.estado==="aprobada" ? "ok" : ev.estado==="libre" ? "lista" : "bloq");
   if(enHorario.has(cod)) b.classList.add("encurso");
   b.innerHTML=`<span class="n">${d.nom}</span><span class="c">${cod} · ${d.cr} cr</span>`;
-  b.title = ev.estado==="aprobada" ? "Aprobada — selecciónala para ver sus conexiones"
-    : ev.faltan.length ? "Falta: " + ev.faltan.map(listaOps).join(", ")
-    : ev.ca ? "Falta: " + textoCA(ev.ca)
-    : "Puedes inscribirla — selecciónala para ver sus conexiones";
+  b.title = ev.estado==="aprobada" ? "Aprobada · clic: seleccionar · doble clic: ver conexiones"
+    : ev.faltan.length ? "Falta: " + ev.faltan.map(listaOps).join(", ") + " · doble clic para ver conexiones"
+    : ev.ca ? "Falta: " + textoCA(ev.ca) + " · doble clic para ver conexiones"
+    : "Puedes inscribirla · clic: seleccionar · doble clic: ver conexiones";
   marcarPlanEnCaja(b, planIdx ? planIdx.get(cod) : undefined);
-  b.addEventListener("click", ()=>seleccionarMalla2D(cod));
+  b.addEventListener("click",e=>{ if(e.detail<2) programarSeleccionMalla2D(cod); });
+  b.addEventListener("dblclick",e=>{ e.preventDefault(); mostrarRelacionesMalla2D(cod); });
   return b;
 }
 
@@ -4561,15 +4579,16 @@ function cajaRanura(r, cubiertas, enHorario, planIdx){
   b.innerHTML = `<span class="n">${r.nom}</span>${pie}`;
 
   if(ev.cubre){
-    b.title = `Cubierta por ${nombrePlan(ev.cubre)} (${ev.cubre}). Selecciónala para ver el detalle.`;
+    b.title = `Cubierta por ${nombrePlan(ev.cubre)} (${ev.cubre}) · clic: seleccionar · doble clic: ver conexiones`;
   }else{
-    b.title = ev.estado==="aprobada" ? "Marcada como aprobada — selecciónala para ver el detalle"
-      : ev.ca ? "Falta: " + textoCA(ev.ca)
-      : r.grupo ? "Se marca sola al aprobar una asignatura del grupo"
-      : "Casilla flexible del plan";
+    b.title = ev.estado==="aprobada" ? "Marcada como aprobada · clic: seleccionar · doble clic: ver conexiones"
+      : ev.ca ? "Falta: " + textoCA(ev.ca) + " · doble clic para ver conexiones"
+      : r.grupo ? "Se marca sola al aprobar una asignatura del grupo · clic para seleccionar"
+      : "Casilla flexible del plan · clic para seleccionar";
   }
   marcarPlanEnCaja(b, planIdx ? planIdx.get(r.id) : undefined);
-  b.addEventListener("click",()=>seleccionarMalla2D(r.id));
+  b.addEventListener("click",e=>{ if(e.detail<2) programarSeleccionMalla2D(r.id); });
+  b.addEventListener("dblclick",e=>{ e.preventDefault(); mostrarRelacionesMalla2D(r.id); });
   return b;
 }
 
