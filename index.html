@@ -421,6 +421,52 @@ footer a{color:var(--azul)}
 }
 .avance-acciones button:hover{border-color:var(--tinta-suave)}
 
+/* ---------- Red 3D de avance y prerrequisitos ---------- */
+.avance3d{border-bottom:1px solid var(--cuadricula); background:linear-gradient(145deg,#F7FAF5,#EEF4EF)}
+.avance3d-cab{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 16px 10px}
+.avance3d-cab h3{font-size:.86rem; letter-spacing:.08em; text-transform:uppercase; margin:0 0 2px}
+.avance3d-cab p{font-size:.76rem; color:var(--tinta-suave); margin:0; max-width:760px}
+.avance3d-cab button,.avance3d-detalle button,.avance3d-estado button{
+  flex:0 0 auto; font:600 .74rem "Archivo",sans-serif; padding:6px 10px; cursor:pointer;
+  border:1.5px solid var(--cuadricula); border-radius:var(--radio); background:var(--blanco); color:var(--tinta)
+}
+.avance3d-cab button:hover,.avance3d-detalle button:hover:not(:disabled),.avance3d-estado button:hover{border-color:var(--tinta-suave)}
+.avance3d-cuerpo{display:grid; grid-template-columns:minmax(0,1fr) 270px; min-height:480px; border-top:1px solid var(--cuadricula)}
+.avance3d-escena{position:relative; min-height:480px; overflow:hidden; background:radial-gradient(circle at 50% 42%,#FFFFFF 0,#F2F6F1 68%,#E3EBE5 100%)}
+.avance3d-escena canvas{display:block; width:100%; height:100%; min-height:480px; outline:none}
+.avance3d-escena canvas:focus-visible{outline:2px solid var(--azul); outline-offset:-3px}
+.avance3d-ayuda{position:absolute; left:10px; bottom:9px; z-index:2; pointer-events:none;
+  font:500 .66rem "IBM Plex Mono",monospace; color:var(--tinta-suave); background:rgba(255,255,255,.88);
+  border:1px solid var(--cuadricula); border-radius:99px; padding:3px 8px}
+.avance3d-estado{position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; gap:9px;
+  align-items:center; justify-content:center; text-align:center; padding:24px; color:var(--tinta-suave); background:rgba(247,250,245,.94)}
+.avance3d-estado[hidden]{display:none}
+.avance3d-detalle{border-left:1px solid var(--cuadricula); padding:16px; background:rgba(255,255,255,.94); min-width:0}
+.avance3d-detalle h4{font-size:1rem; line-height:1.25; margin:0 0 5px}
+.avance3d-meta{font:500 .7rem "IBM Plex Mono",monospace; color:var(--tinta-suave); margin-bottom:10px}
+.avance3d-estado-nodo{display:inline-block; font:700 .68rem "IBM Plex Mono",monospace; border-radius:99px; padding:3px 8px; margin-bottom:10px}
+.avance3d-estado-nodo.aprobada{background:var(--verde-claro); color:var(--verde)}
+.avance3d-estado-nodo.libre{background:#E9F3ED; color:#21633F}
+.avance3d-estado-nodo.bloqueada{background:#ECEFEC; color:#647067}
+.avance3d-detalle p{font-size:.78rem; color:var(--tinta-suave); margin:0 0 9px}
+.avance3d-detalle ul{font-size:.76rem; padding-left:17px; margin:0 0 12px; color:var(--tinta-suave)}
+.avance3d-detalle li{margin:4px 0}
+.avance3d-detalle li.cumple{color:var(--verde)}
+.avance3d-detalle button{width:100%; background:var(--tinta); color:var(--papel); border-color:var(--tinta)}
+.avance3d-detalle button.desmarcar{background:var(--blanco); color:var(--rojo); border-color:var(--rojo)}
+.avance3d-detalle button:disabled{opacity:.5; cursor:not-allowed}
+.avance3d-leyenda{display:flex; flex-wrap:wrap; gap:7px 14px; padding:9px 16px 11px; border-top:1px solid var(--cuadricula); font-size:.7rem; color:var(--tinta-suave)}
+.avance3d-leyenda span{display:inline-flex; align-items:center; gap:5px}
+.avance3d-leyenda i{width:10px; height:10px; border-radius:50%; display:inline-block; border:1px solid rgba(24,39,32,.18)}
+.avance3d-leyenda i.rama{width:18px; height:0; border:0; border-top:2px solid #718078; border-radius:0}
+.avance3d-leyenda i.rama.alt{border-top-style:dashed; border-color:#8A4FBF}
+@media(max-width:760px){
+  .avance3d-cuerpo{grid-template-columns:1fr; min-height:0}
+  .avance3d-escena,.avance3d-escena canvas{min-height:410px}
+  .avance3d-detalle{border-left:0; border-top:1px solid var(--cuadricula)}
+  .avance3d-cab{align-items:center}
+}
+
 .malla{display:grid; grid-template-columns:repeat(11, minmax(96px,1fr)); gap:6px; padding:14px 16px; overflow-x:auto}
 .malla .col{display:flex; flex-direction:column; gap:5px; min-width:96px}
 .malla .cab{
@@ -2131,6 +2177,40 @@ body.imprimiendo #printAll{display:block}
       </select>
       <button type="button" id="btnLimpiarAvance">Limpiar avance</button>
     </div>
+    <section class="avance3d" aria-labelledby="avance3dTitulo">
+      <div class="avance3d-cab">
+        <div>
+          <h3 id="avance3dTitulo">Mapa 3D del plan y sus ramas</h3>
+          <p>Todo el plan se organiza de nivelación a décimo semestre. Las líneas unen cada prerrequisito con las asignaturas que habilita.</p>
+        </div>
+        <button type="button" id="avance3dReset">⟲ Restablecer vista</button>
+      </div>
+      <div class="avance3d-cuerpo">
+        <div class="avance3d-escena" id="avance3dEscena">
+          <canvas id="avance3dCanvas" tabindex="0" aria-label="Mapa tridimensional interactivo del plan de estudios"></canvas>
+          <span class="avance3d-ayuda">Arrastra para girar · rueda o pellizca para acercar · toca un nodo</span>
+          <div class="avance3d-estado" id="avance3dEstado" role="status">Cargando el mapa 3D…</div>
+        </div>
+        <aside class="avance3d-detalle" id="avance3dDetalle" aria-live="polite">
+          <h4 id="avance3dDetalleTitulo">Selecciona una asignatura</h4>
+          <div class="avance3d-meta" id="avance3dDetalleMeta">Toca uno de los nodos del mapa.</div>
+          <span class="avance3d-estado-nodo" id="avance3dDetalleEstado" hidden></span>
+          <p id="avance3dDetalleTexto">Aquí verás sus créditos, estado y ramas de prerrequisitos.</p>
+          <ul id="avance3dRequisitos"></ul>
+          <button type="button" id="avance3dAprobar" hidden>Marcar como aprobada</button>
+        </aside>
+      </div>
+      <div class="avance3d-leyenda" aria-label="Leyenda del mapa 3D">
+        <span><i style="background:#147A46"></i>Aprobada</span>
+        <span><i style="background:#8DC9A8"></i>Disponible</span>
+        <span><i style="background:#AAB4AD"></i>Bloqueada</span>
+        <span><i style="background:#2B5DA8"></i>Aro: en el horario</span>
+        <span><i style="background:#8A4FBF"></i>Aro: planeada</span>
+        <span><i class="rama"></i>Prerrequisito obligatorio</span>
+        <span><i class="rama alt"></i>Alternativas «o»</span>
+        <span>◆ Casilla flexible</span>
+      </div>
+    </section>
     <div class="malla" id="malla"></div>
     <div class="leyenda">
       <span><i style="background:var(--verde-claro);border-color:var(--verde)"></i>Aprobada</span>
@@ -3794,6 +3874,306 @@ function pintarAvisosPlan(creditos){
 
 /* ================= Mini-malla y avance ================= */
 
+/* ================= Mapa 3D del avance =================
+   El grafo conserva la mini-malla como alternativa accesible. Las posiciones
+   son deterministas: el eje X avanza por semestre y cada columna se reparte
+   en Y/Z para que las ramas se puedan seguir al girar la escena. */
+const AVANCE3D = {
+  carga:null, iniciando:false, listo:false, seleccionado:null,
+  nodos:[], porId:new Map(), renderer:null, scene:null, camera:null, controls:null,
+  mallas:[], halos:null, seleccion:null, render:null, resize:null
+};
+
+function cargarThreeAvance(){
+  if(!AVANCE3D.carga){
+    AVANCE3D.carga = Promise.all([import("three"), import("three/addons/controls/OrbitControls.js")])
+      .then(([T,O])=>({THREE:T, OrbitControls:O.OrbitControls}))
+      .catch(e=>{ AVANCE3D.carga=null; throw e; });
+  }
+  return AVANCE3D.carga;
+}
+
+function construirDatosAvance3D(){
+  const nodos=[];
+  for(const [id,d] of Object.entries(PENSUM)){
+    if(!d.opt) nodos.push({id,tipo:"asig",d,nom:d.nom,sem:d.sem,cr:d.cr,comp:d.comp,agr:d.agr});
+  }
+  for(const r of RANURAS) nodos.push({id:r.id,tipo:"ranura",r,d:r,nom:r.nom,sem:r.sem,cr:r.cr,comp:r.comp,agr:r.agr});
+  nodos.sort((a,b)=>a.sem-b.sem || a.tipo.localeCompare(b.tipo) || a.nom.localeCompare(b.nom,"es"));
+
+  const porSem = new Map();
+  for(const n of nodos){
+    if(!porSem.has(n.sem)) porSem.set(n.sem,[]);
+    porSem.get(n.sem).push(n);
+  }
+  for(let sem=0; sem<=10; sem++){
+    const items=porSem.get(sem)||[];
+    const columnas=Math.max(1,Math.ceil(Math.sqrt(items.length)));
+    const filas=Math.ceil(items.length/columnas);
+    items.forEach((n,i)=>{
+      const fila=Math.floor(i/columnas), col=i%columnas;
+      n.pos={
+        x:(sem-5)*19,
+        y:(filas-1)*5.2-fila*10.4,
+        z:(col-(columnas-1)/2)*11+(sem%2?2:-2)
+      };
+    });
+  }
+  const porId=new Map(nodos.map(n=>[n.id,n]));
+  const ramas=[];
+  for(const n of nodos){
+    if(n.tipo!=="asig") continue;
+    for(const requisito of (n.d.req||[])){
+      const opciones=[].concat(requisito).map(nc).filter(id=>porId.has(id));
+      for(const origen of opciones) ramas.push({origen,destino:n.id,alternativa:opciones.length>1});
+    }
+  }
+  return {nodos,porId,ramas};
+}
+
+function textoSemestre3D(sem){ return sem===0 ? "Nivelación" : `Semestre ${ROMANOS[sem]}`; }
+function abreviar3D(s,n=24){ s=String(s||""); return s.length>n ? s.slice(0,n-1)+"…" : s; }
+
+function crearEtiquetaAvance3D(THREE, linea1, linea2, {fondo="rgba(255,255,255,.90)", tinta="#182720"}={}){
+  const c=document.createElement("canvas"); c.width=384; c.height=104;
+  const g=c.getContext("2d");
+  g.fillStyle=fondo; g.strokeStyle="rgba(92,107,96,.32)"; g.lineWidth=2;
+  g.beginPath(); g.roundRect(2,2,380,100,13); g.fill(); g.stroke();
+  g.textAlign="center"; g.textBaseline="middle"; g.fillStyle=tinta;
+  g.font="600 27px 'IBM Plex Mono', monospace"; g.fillText(linea1,192,32);
+  g.font="600 25px 'Archivo', sans-serif"; g.fillText(abreviar3D(linea2),192,72);
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.minFilter=THREE.LinearFilter;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false}));
+  s.scale.set(14.5,3.9,1); s.renderOrder=3;
+  return s;
+}
+
+function estadoNodoAvance3D(n, cubiertas, enHorario, planIdx){
+  const ev=n.tipo==="ranura" ? evaluarRanura(n.r,cubiertas) : evaluar(n.id);
+  const candidatas=n.tipo==="ranura" && n.r.grupo ? (GRUPOS_RANURA[n.r.grupo]||[]) : [];
+  const cursando=n.tipo==="asig" ? enHorario.has(n.id) : [...enHorario].some(c=>candidatas.includes(c));
+  return {ev,cursando,planeada:planIdx.has(n.id) ? planIdx.get(n.id) : null};
+}
+
+function mostrarEstadoAvance3D(texto, reintentar=false){
+  const e=$("#avance3dEstado"); if(!e) return;
+  e.hidden=false; e.replaceChildren(document.createTextNode(texto));
+  if(reintentar){
+    const b=document.createElement("button"); b.type="button"; b.textContent="Reintentar";
+    b.addEventListener("click",()=>{ AVANCE3D.carga=null; iniciarAvance3D(); });
+    e.appendChild(b);
+  }
+}
+
+function planIndiceAvance3D(){
+  const m=new Map(); PLAN.forEach((s,i)=>s.items.forEach(id=>m.set(id,i))); return m;
+}
+
+function pintarDetalleAvance3D(id){
+  const n=AVANCE3D.porId.get(id);
+  const titulo=$("#avance3dDetalleTitulo"), meta=$("#avance3dDetalleMeta");
+  const estado=$("#avance3dDetalleEstado"), texto=$("#avance3dDetalleTexto");
+  const lista=$("#avance3dRequisitos"), boton=$("#avance3dAprobar");
+  if(!n){
+    titulo.textContent="Selecciona una asignatura"; meta.textContent="Toca uno de los nodos del mapa.";
+    estado.hidden=true; texto.textContent="Aquí verás sus créditos, estado y ramas de prerrequisitos.";
+    lista.replaceChildren(); boton.hidden=true; return;
+  }
+  const cubiertas=asignacionRanuras(), enHorario=codigosSeleccion(), planIdx=planIndiceAvance3D();
+  const info=estadoNodoAvance3D(n,cubiertas,enHorario,planIdx), ev=info.ev;
+  titulo.textContent=n.nom;
+  meta.textContent=`${n.id} · ${n.cr} cr · ${textoSemestre3D(n.sem)} · ${NOMBRE_COMP[n.comp]||n.comp}`;
+  estado.hidden=false; estado.className=`avance3d-estado-nodo ${ev.estado}`;
+  estado.textContent=ev.estado==="aprobada" ? "Aprobada" : ev.estado==="libre" ? "Disponible" : "Bloqueada";
+  const notas=[];
+  if(info.cursando) notas.push("Está incluida en el horario actual.");
+  if(info.planeada!=null) notas.push(`Está planeada en ${etiquetaPeriodo(info.planeada)} (P${info.planeada+1}).`);
+  if(n.tipo==="ranura") notas.push("Es una casilla flexible del plan.");
+  texto.textContent=notas.join(" ") || `${n.agr||"Plan de estudios"}.`;
+
+  lista.replaceChildren();
+  const agregar=(contenido,cumple=false)=>{
+    const li=document.createElement("li"); li.textContent=contenido; if(cumple) li.className="cumple"; lista.appendChild(li);
+  };
+  for(const req of (n.d.req||[])){
+    const ops=[].concat(req), cumple=ops.some(x=>APROBADAS.has(nc(x)));
+    agregar(`${cumple?"✓ ":"Pendiente: "}${ops.map(nombrePlan).join(" o ")}`,cumple);
+  }
+  if(n.d.ca){
+    const tengo=creditosAprobados()[n.d.ca.comp]||0, cumple=tengo>=n.d.ca.n;
+    const comp=n.d.ca.comp==="TOT" ? "del plan" : (NOMBRE_COMP[n.d.ca.comp]||n.d.ca.comp).toLowerCase();
+    agregar(`${cumple?"✓ ":"Pendiente: "}${n.d.ca.n} créditos ${comp} (${tengo}/${n.d.ca.n})`,cumple);
+  }
+  if(!lista.children.length) agregar("No tiene prerrequisitos registrados.",true);
+
+  boton.hidden=false; boton.disabled=false; boton.classList.toggle("desmarcar",ev.estado==="aprobada");
+  if(n.tipo==="ranura" && ev.cubre){
+    boton.textContent=`Cubierta por ${nombrePlan(ev.cubre)}`; boton.disabled=true;
+  }else{
+    boton.textContent=ev.estado==="aprobada" ? "Desmarcar aprobada" : "Marcar como aprobada";
+    boton.onclick=()=>alternarAprobada(n.id);
+  }
+}
+
+function seleccionarNodoAvance3D(id){
+  AVANCE3D.seleccionado=id;
+  const n=AVANCE3D.porId.get(id);
+  if(AVANCE3D.seleccion && n){
+    AVANCE3D.seleccion.visible=true;
+    AVANCE3D.seleccion.position.set(n.pos.x,n.pos.y,n.pos.z);
+  }
+  pintarDetalleAvance3D(id);
+  if(AVANCE3D.render) AVANCE3D.render();
+}
+
+function actualizarVisualesAvance3D(){
+  if(!AVANCE3D.listo) return;
+  const {THREE}=AVANCE3D.mods, cubiertas=asignacionRanuras(), enHorario=codigosSeleccion(), planIdx=planIndiceAvance3D();
+  const colores={aprobada:0x147A46,libre:0x8DC9A8,bloqueada:0xAAB4AD};
+  const dummy=AVANCE3D.dummy;
+  for(const n of AVANCE3D.nodos){
+    const info=estadoNodoAvance3D(n,cubiertas,enHorario,planIdx);
+    n.info=info;
+    const mesh=n.tipo==="asig" ? AVANCE3D.mallas[0] : AVANCE3D.mallas[1];
+    mesh.setColorAt(n.meshIndex,new THREE.Color(colores[info.ev.estado]||0xAAB4AD));
+    dummy.position.set(n.pos.x,n.pos.y,n.pos.z); dummy.rotation.set(0,0,0);
+    const hayAro=info.cursando || info.planeada!=null;
+    dummy.scale.setScalar(hayAro?1:0.0001); dummy.updateMatrix();
+    AVANCE3D.halos.setMatrixAt(n.indice,dummy.matrix);
+    const colorAro=info.cursando ? new THREE.Color(0x2B5DA8) : new THREE.Color(colorPlan(info.planeada,Math.max(PLAN.length,1)));
+    AVANCE3D.halos.setColorAt(n.indice,colorAro);
+  }
+  for(const m of AVANCE3D.mallas){ if(m.instanceColor) m.instanceColor.needsUpdate=true; }
+  AVANCE3D.halos.instanceMatrix.needsUpdate=true;
+  if(AVANCE3D.halos.instanceColor) AVANCE3D.halos.instanceColor.needsUpdate=true;
+  if(AVANCE3D.seleccionado) pintarDetalleAvance3D(AVANCE3D.seleccionado);
+  AVANCE3D.render();
+}
+
+async function iniciarAvance3D(){
+  const cont=$("#avance3dEscena"), canvas=$("#avance3dCanvas");
+  if(!cont || !canvas || AVANCE3D.iniciando || AVANCE3D.listo) return;
+  AVANCE3D.iniciando=true; mostrarEstadoAvance3D("Cargando el mapa 3D…");
+  let mods;
+  try{ mods=await cargarThreeAvance(); }
+  catch(e){
+    AVANCE3D.iniciando=false;
+    mostrarEstadoAvance3D("No se pudo cargar la vista 3D. La malla completa sigue disponible debajo.",true);
+    return;
+  }
+  if(!canvas.isConnected){ AVANCE3D.iniciando=false; return; }
+  const {THREE,OrbitControls}=mods; AVANCE3D.mods=mods;
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }
+  catch(e){
+    AVANCE3D.iniciando=false;
+    mostrarEstadoAvance3D("Este navegador no pudo iniciar WebGL. Usa la malla completa que aparece debajo.");
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(39,1,.5,1000);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.target.set(0,0,0); controls.enableDamping=false; controls.enablePan=true;
+  controls.minDistance=50; controls.maxDistance=520; controls.maxPolarAngle=Math.PI*.94;
+  renderer.domElement.style.touchAction=matchMedia("(pointer:coarse)").matches?"pan-y":"none";
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9fb0a4,1.35));
+  const luz=new THREE.DirectionalLight(0xffffff,1.3); luz.position.set(70,100,120); scene.add(luz);
+
+  const datos=construirDatosAvance3D();
+  AVANCE3D.nodos=datos.nodos; AVANCE3D.porId=datos.porId;
+  const porTipo={asig:datos.nodos.filter(n=>n.tipo==="asig"),ranura:datos.nodos.filter(n=>n.tipo==="ranura")};
+  const matNodo=new THREE.MeshStandardMaterial({roughness:.48,metalness:.04,vertexColors:true});
+  const asig=new THREE.InstancedMesh(new THREE.SphereGeometry(1.5,18,14),matNodo,porTipo.asig.length);
+  const ranura=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1.85,0),matNodo.clone(),porTipo.ranura.length);
+  const dummy=new THREE.Object3D(); AVANCE3D.dummy=dummy;
+  for(const [tipo,mesh] of [["asig",asig],["ranura",ranura]]){
+    mesh.userData.ids=[];
+    porTipo[tipo].forEach((n,i)=>{
+      n.meshIndex=i; mesh.userData.ids[i]=n.id;
+      dummy.position.set(n.pos.x,n.pos.y,n.pos.z); dummy.scale.setScalar(1); dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate=true; scene.add(mesh);
+  }
+  AVANCE3D.mallas=[asig,ranura];
+
+  const halo=new THREE.InstancedMesh(
+    new THREE.TorusGeometry(2.18,.18,8,24),
+    new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.94,depthTest:true}),
+    datos.nodos.length
+  );
+  datos.nodos.forEach((n,i)=>{ n.indice=i; }); scene.add(halo); AVANCE3D.halos=halo;
+
+  const puntosOb=[], puntosAlt=[];
+  for(const r of datos.ramas){
+    const a=datos.porId.get(r.origen).pos,b=datos.porId.get(r.destino).pos;
+    (r.alternativa?puntosAlt:puntosOb).push(new THREE.Vector3(a.x,a.y,a.z),new THREE.Vector3(b.x,b.y,b.z));
+  }
+  if(puntosOb.length){
+    const geo=new THREE.BufferGeometry().setFromPoints(puntosOb);
+    scene.add(new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0x718078,transparent:true,opacity:.52})));
+  }
+  if(puntosAlt.length){
+    const geo=new THREE.BufferGeometry().setFromPoints(puntosAlt);
+    const l=new THREE.LineSegments(geo,new THREE.LineDashedMaterial({color:0x8A4FBF,transparent:true,opacity:.7,dashSize:1.5,gapSize:1}));
+    l.computeLineDistances(); scene.add(l);
+  }
+
+  for(const n of datos.nodos){
+    const etiqueta=crearEtiquetaAvance3D(THREE,n.id,n.tipo==="ranura"?`${n.nom} · ${n.agr}`:n.nom);
+    etiqueta.position.set(n.pos.x,n.pos.y+3.6,n.pos.z); scene.add(etiqueta);
+  }
+  for(let sem=0;sem<=10;sem++){
+    const et=crearEtiquetaAvance3D(THREE,sem===0?"NIVELACIÓN":`SEM ${ROMANOS[sem]}`,"",{fondo:"rgba(24,39,32,.90)",tinta:"#FAFBF7"});
+    et.scale.set(11,3,1); et.position.set((sem-5)*19,34,-12); scene.add(et);
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3((sem-5)*19,-30,-17),new THREE.Vector3((sem-5)*19,30,-17)]);
+    scene.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xC9D3CB,transparent:true,opacity:.42})));
+  }
+  const aroSel=new THREE.Mesh(new THREE.TorusGeometry(2.75,.28,10,30),new THREE.MeshBasicMaterial({color:0xE09A1A,depthTest:false}));
+  aroSel.visible=false; aroSel.renderOrder=5; scene.add(aroSel); AVANCE3D.seleccion=aroSel;
+
+  function render(){ renderer.render(scene,camera); }
+  function vistaInicial(){
+    const aspecto=Math.max(.45,cont.clientWidth/Math.max(cont.clientHeight,1));
+    camera.position.set(0,aspecto<1.05?72:58,aspecto<1.05?365:238);
+    controls.target.set(0,0,0); controls.update(); render();
+  }
+  function medir(){
+    const w=cont.clientWidth||400,h=cont.clientHeight||480; if(w<2||h<2) return;
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); render();
+  }
+  const ro=new ResizeObserver(medir); ro.observe(cont);
+  controls.addEventListener("change",render);
+  $("#avance3dReset").onclick=vistaInicial;
+
+  const raycaster=new THREE.Raycaster(), puntero=new THREE.Vector2(); let abajo=null;
+  function interseccion(e){
+    const r=canvas.getBoundingClientRect();
+    puntero.x=(e.clientX-r.left)/r.width*2-1; puntero.y=-((e.clientY-r.top)/r.height*2-1);
+    raycaster.setFromCamera(puntero,camera);
+    return raycaster.intersectObjects(AVANCE3D.mallas,false)[0]||null;
+  }
+  canvas.addEventListener("pointerdown",e=>{ abajo={x:e.clientX,y:e.clientY}; });
+  canvas.addEventListener("pointerup",e=>{
+    if(!abajo) return; const mov=Math.hypot(e.clientX-abajo.x,e.clientY-abajo.y); abajo=null;
+    if(mov>7) return; const hit=interseccion(e); if(!hit) return;
+    seleccionarNodoAvance3D(hit.object.userData.ids[hit.instanceId]);
+  });
+  canvas.addEventListener("pointermove",e=>{ if(!abajo) canvas.style.cursor=interseccion(e)?"pointer":"grab"; });
+  canvas.addEventListener("pointerleave",()=>{ canvas.style.cursor="grab"; abajo=null; });
+
+  AVANCE3D.renderer=renderer; AVANCE3D.scene=scene; AVANCE3D.camera=camera; AVANCE3D.controls=controls;
+  AVANCE3D.render=render; AVANCE3D.resize=medir; AVANCE3D.listo=true; AVANCE3D.iniciando=false;
+  $("#avance3dEstado").hidden=true;
+  medir(); vistaInicial(); actualizarVisualesAvance3D();
+}
+
+function actualizarAvance3D(){
+  if(AVANCE3D.listo) actualizarVisualesAvance3D();
+  else iniciarAvance3D();
+}
+
 /* Marca en una caja de la malla las del plan futuro: borde derecho con el
    color del semestre en «Planear lo que falta», fondo blanqueado con ese
    color y una etiqueta con la inicial del periodo («2026-2» → «P1», etc.).
@@ -3865,6 +4245,7 @@ function pintarAvance(){
     }
     cont.appendChild(col);
   }
+  actualizarAvance3D();
 }
 
 function cajaAsignatura(cod, d, enHorario, planIdx){
