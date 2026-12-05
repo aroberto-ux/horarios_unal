@@ -475,7 +475,45 @@ footer a{color:var(--azul)}
   .avance3d-cab{align-items:center}
 }
 
-.malla{display:grid; grid-template-columns:repeat(11, minmax(96px,1fr)); gap:6px; padding:14px 16px; overflow-x:auto}
+/* ---------- Malla 2D conectada ---------- */
+.malla2d{border-bottom:1px solid var(--cuadricula); background:#F7FAF5}
+.malla2d-cab{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:12px 16px; border-bottom:1px solid var(--cuadricula)}
+.malla2d-cab h3{font-size:.86rem; letter-spacing:.08em; text-transform:uppercase; margin:0 0 2px}
+.malla2d-cab p{font-size:.76rem; color:var(--tinta-suave); margin:0}
+.malla2d-controles{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.malla2d-controles select,.malla2d-controles button,.malla2d-detalle button{
+  font:600 .74rem "Archivo",sans-serif; color:var(--tinta); background:var(--blanco);
+  border:1.5px solid var(--cuadricula); border-radius:var(--radio); padding:6px 9px}
+.malla2d-controles select{max-width:min(340px,76vw)}
+.malla2d-controles button,.malla2d-detalle button{cursor:pointer}
+.malla2d-controles button:hover,.malla2d-detalle button:hover:not(:disabled){border-color:var(--tinta-suave)}
+.malla2d-detalle{display:grid; grid-template-columns:minmax(190px,1fr) minmax(220px,2fr) auto; gap:10px 18px;
+  align-items:center; padding:10px 16px; background:var(--blanco); border-bottom:1px solid var(--cuadricula)}
+.malla2d-detalle h4{font-size:.9rem; line-height:1.25; margin:0 0 2px}
+.malla2d-meta{font:500 .68rem "IBM Plex Mono",monospace; color:var(--tinta-suave)}
+.malla2d-resumen{font-size:.76rem; color:var(--tinta-suave)}
+.malla2d-resumen b{color:var(--tinta)}
+.malla2d-detalle button{background:var(--tinta); color:var(--papel); border-color:var(--tinta); white-space:nowrap}
+.malla2d-detalle button.desmarcar{background:var(--blanco); color:var(--rojo); border-color:var(--rojo)}
+.malla2d-detalle button:disabled{opacity:.5; cursor:not-allowed}
+.malla-scroll{overflow-x:auto; background:var(--blanco)}
+.malla-red{position:relative; min-width:1160px; width:max(100%,1160px)}
+.malla-conexiones{position:absolute; inset:0; z-index:1; width:100%; height:100%; pointer-events:none; overflow:visible}
+.malla-conexiones path{fill:none; stroke-width:2.2; opacity:.78}
+.malla-conexiones path.prerrequisito{stroke:#147A46; marker-end:url(#flechaPrereq)}
+.malla-conexiones path.desbloquea{stroke:#2B72B8; marker-end:url(#flechaDesbloquea)}
+.malla-conexiones path.alternativa{stroke-dasharray:5 4}
+.malla2d-leyenda{display:flex; flex-wrap:wrap; gap:7px 16px; padding:9px 16px 11px;
+  border-top:1px solid var(--cuadricula); font-size:.72rem; color:var(--tinta-suave)}
+.malla2d-leyenda span{display:inline-flex; align-items:center; gap:5px}
+.malla2d-leyenda i{width:18px; height:0; border-top:2px solid; display:inline-block}
+@media(max-width:760px){
+  .malla2d-detalle{grid-template-columns:1fr}
+  .malla2d-detalle button{justify-self:start}
+}
+
+.malla{position:relative; z-index:2; display:grid; grid-template-columns:repeat(11, minmax(96px,1fr)); gap:6px; padding:14px 16px; overflow:visible}
 .malla .col{display:flex; flex-direction:column; gap:5px; min-width:96px}
 .malla .cab{
   font-family:"IBM Plex Mono",monospace; font-size:.62rem; font-weight:600; letter-spacing:.08em;
@@ -487,6 +525,11 @@ footer a{color:var(--azul)}
   display:block; width:100%; line-height:1.2;
 }
 .malla .caja:hover{border-color:var(--tinta-suave)}
+.malla .caja.seleccionada{outline:3px solid #E09A1A; outline-offset:2px; opacity:1!important; z-index:4}
+.malla .caja.prerrequisito{box-shadow:0 0 0 3px rgba(20,122,70,.22); border-color:var(--verde); opacity:1!important; z-index:3}
+.malla .caja.desbloqueada{box-shadow:0 0 0 3px rgba(43,114,184,.2); border-color:#2B72B8; opacity:1!important; z-index:3}
+.malla.con-seleccion .caja.no-relacionada{opacity:.28!important; filter:saturate(.45)}
+.malla.con-seleccion .cab{opacity:.72}
 .malla .caja .n{font-size:.68rem; font-weight:600; display:block}
 .malla .caja .c{font-family:"IBM Plex Mono",monospace; font-size:.6rem; color:var(--tinta-suave)}
 .malla .caja.comp-B{border-left-color:var(--ambar)}
@@ -2178,55 +2221,54 @@ body.imprimiendo #printAll{display:block}
     <div class="titulo"><h2>Mi avance en el plan</h2><span class="dato" id="resumenAvance"></span></div>
     <div class="avance-barras" id="barrasAvance"></div>
     <div class="avance-acciones">
-      <span>Marca lo que ya aprobaste haciendo clic en cada asignatura.</span>
+      <span>Selecciona una materia para ver sus conexiones; márcala como aprobada desde el panel de detalle.</span>
       <label for="hastaSem" class="mono">Aprobar hasta</label>
       <select id="hastaSem" aria-label="Marcar como aprobado hasta un semestre">
         <option value="">— semestre —</option>
       </select>
       <button type="button" id="btnLimpiarAvance">Limpiar avance</button>
     </div>
-    <section class="avance3d" aria-labelledby="avance3dTitulo">
-      <div class="avance3d-cab">
+    <section class="malla2d" aria-labelledby="malla2dTitulo">
+      <div class="malla2d-cab">
         <div>
-          <h3 id="avance3dTitulo">Mapa 3D del plan</h3>
-          <p>Elige una asignatura para ver solamente sus prerrequisitos y las materias que desbloquea.</p>
+          <h3 id="malla2dTitulo">Malla de prerrequisitos</h3>
+          <p>Selecciona una materia para ver toda la cadena anterior y las materias que desbloquea.</p>
         </div>
-        <div class="avance3d-controles">
-          <label class="sr-only" for="avance3dBuscar">Buscar asignatura</label>
-          <select id="avance3dBuscar" aria-label="Buscar una asignatura en el mapa">
+        <div class="malla2d-controles">
+          <label class="sr-only" for="malla2dBuscar">Buscar asignatura</label>
+          <select id="malla2dBuscar" aria-label="Buscar una asignatura en la malla">
             <option value="">Buscar asignatura…</option>
           </select>
-          <button type="button" id="avance3dRamas" aria-pressed="false">Mostrar todas las ramas</button>
-          <button type="button" id="avance3dReset">⟲ Vista completa</button>
+          <button type="button" id="malla2dLimpiar" hidden>Limpiar selección</button>
         </div>
       </div>
-      <div class="avance3d-cuerpo">
-        <div class="avance3d-escena" id="avance3dEscena">
-          <canvas id="avance3dCanvas" tabindex="0" aria-label="Mapa tridimensional interactivo del plan de estudios"></canvas>
-          <span class="avance3d-ayuda">1. Elige o toca una materia · 2. Revisa sus ramas · 3. Marca tu avance</span>
-          <div class="avance3d-tooltip" id="avance3dTooltip" hidden></div>
-          <div class="avance3d-estado" id="avance3dEstado" role="status">Cargando el mapa 3D…</div>
+      <div class="malla2d-detalle" id="malla2dDetalle" aria-live="polite">
+        <div>
+          <h4 id="malla2dDetalleTitulo">Selecciona una asignatura</h4>
+          <div class="malla2d-meta" id="malla2dDetalleMeta">Puedes tocar cualquier tarjeta de la malla.</div>
         </div>
-        <aside class="avance3d-detalle" id="avance3dDetalle" aria-live="polite">
-          <h4 id="avance3dDetalleTitulo">Selecciona una asignatura</h4>
-          <div class="avance3d-meta" id="avance3dDetalleMeta">Usa el buscador o toca un nodo.</div>
-          <span class="avance3d-estado-nodo" id="avance3dDetalleEstado" hidden></span>
-          <p id="avance3dDetalleTexto">Verás sus datos y únicamente las ramas relacionadas con ella.</p>
-          <ul id="avance3dRequisitos"></ul>
-          <button type="button" id="avance3dAprobar" hidden>Marcar como aprobada</button>
-        </aside>
+        <div class="malla2d-resumen" id="malla2dResumen">Las materias no relacionadas se atenuarán para que las conexiones sean fáciles de seguir.</div>
+        <button type="button" id="malla2dAprobar" hidden>Marcar como aprobada</button>
       </div>
-      <div class="avance3d-leyenda" aria-label="Leyenda del mapa 3D">
-        <span><i style="background:#147A46"></i>Aprobada</span>
-        <span><i style="background:#2B72B8"></i>Disponible</span>
-        <span><i style="background:#B8C0BA"></i>Bloqueada</span>
-        <span><i style="background:#E09A1A"></i>Seleccionada</span>
-        <span><i class="rama" style="border-color:#147A46"></i>Prerrequisito</span>
-        <span><i class="rama" style="border-color:#2B72B8"></i>Materia que desbloquea</span>
-        <span>◆ Casilla flexible</span>
+      <div class="malla-scroll" id="mallaScroll">
+        <div class="malla-red" id="mallaRed">
+          <svg class="malla-conexiones" id="mallaConexiones" aria-hidden="true">
+            <defs>
+              <marker id="flechaPrereq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#147A46"/></marker>
+              <marker id="flechaDesbloquea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2B72B8"/></marker>
+            </defs>
+            <g id="mallaLineas"></g>
+          </svg>
+          <div class="malla" id="malla"></div>
+        </div>
+      </div>
+      <div class="malla2d-leyenda">
+        <span><i style="border-color:#147A46"></i>Cadena de prerrequisitos</span>
+        <span><i style="border-color:#2B72B8"></i>Materias que desbloquea</span>
+        <span><i style="border-color:#718078;border-style:dashed"></i>Línea discontinua: alternativa «o»</span>
+        <span>Las conexiones incluyen relaciones directas e indirectas.</span>
       </div>
     </section>
-    <div class="malla" id="malla"></div>
     <div class="leyenda">
       <span><i style="background:var(--verde-claro);border-color:var(--verde)"></i>Aprobada</span>
       <span><i style="background:var(--azul-claro);border-color:var(--azul)"></i>En este horario</span>
@@ -4218,6 +4260,148 @@ function actualizarAvance3D(){
   else iniciarAvance3D();
 }
 
+/* ================= Malla 2D de prerrequisitos ================= */
+const MALLA2D={seleccion:null,grafo:null,relaciones:null,observer:null,raf:0};
+
+function grafoMalla2D(){
+  if(MALLA2D.grafo) return MALLA2D.grafo;
+  const ids=new Set(Object.entries(PENSUM).filter(([,d])=>!d.opt).map(([id])=>id));
+  const padres=new Map(), hijos=new Map(), aristas=[];
+  const agrega=(m,k,v)=>{ if(!m.has(k)) m.set(k,new Set()); m.get(k).add(v); };
+  for(const [destino,d] of Object.entries(PENSUM)){
+    if(d.opt || !ids.has(destino)) continue;
+    for(const requisito of (d.req||[])){
+      const opciones=[].concat(requisito).map(nc).filter(id=>ids.has(id));
+      for(const origen of opciones){
+        aristas.push({origen,destino,alternativa:opciones.length>1});
+        agrega(padres,destino,origen); agrega(hijos,origen,destino);
+      }
+    }
+  }
+  return MALLA2D.grafo={ids,padres,hijos,aristas};
+}
+
+function recorrerMalla2D(inicio,mapa){
+  const vistos=new Set(), pila=[inicio];
+  while(pila.length){
+    const actual=pila.pop();
+    for(const siguiente of (mapa.get(actual)||[])){
+      if(vistos.has(siguiente)) continue;
+      vistos.add(siguiente); pila.push(siguiente);
+    }
+  }
+  vistos.delete(inicio); return vistos;
+}
+
+function relacionesMalla2D(id){
+  const g=grafoMalla2D();
+  const prerrequisitos=recorrerMalla2D(id,g.padres);
+  const desbloqueadas=recorrerMalla2D(id,g.hijos);
+  const aristasPrereq=g.aristas.filter(a=>prerrequisitos.has(a.origen)&&(a.destino===id||prerrequisitos.has(a.destino)));
+  const aristasDesbloq=g.aristas.filter(a=>(a.origen===id||desbloqueadas.has(a.origen))&&desbloqueadas.has(a.destino));
+  return {prerrequisitos,desbloqueadas,aristasPrereq,aristasDesbloq};
+}
+
+function poblarBuscadorMalla2D(){
+  const sel=$("#malla2dBuscar"); if(!sel || sel.options.length>1) return;
+  for(let sem=0;sem<=10;sem++){
+    const grupo=document.createElement("optgroup"); grupo.label=sem===0?"Nivelación":`Semestre ${ROMANOS[sem]}`;
+    const items=[];
+    for(const [id,d] of Object.entries(PENSUM)) if(!d.opt&&d.sem===sem) items.push({id,nom:d.nom});
+    for(const r of RANURAS) if(r.sem===sem) items.push({id:r.id,nom:`${r.nom} · ${r.agr}`});
+    items.sort((a,b)=>a.nom.localeCompare(b.nom,"es"));
+    for(const it of items) grupo.appendChild(new Option(`${it.nom} · ${it.id}`,it.id));
+    sel.appendChild(grupo);
+  }
+  sel.addEventListener("change",()=>{ if(sel.value) seleccionarMalla2D(sel.value,{centrar:true}); });
+  $("#malla2dLimpiar").addEventListener("click",()=>limpiarSeleccionMalla2D());
+}
+
+function dibujarConexionesMalla2D(rel){
+  cancelAnimationFrame(MALLA2D.raf);
+  MALLA2D.raf=requestAnimationFrame(()=>{
+    const raiz=$("#mallaRed"), svg=$("#mallaConexiones"), grupo=$("#mallaLineas");
+    if(!raiz||!svg||!grupo) return;
+    const rr=raiz.getBoundingClientRect(), ancho=raiz.scrollWidth, alto=raiz.offsetHeight;
+    svg.setAttribute("viewBox",`0 0 ${ancho} ${alto}`); svg.setAttribute("width",ancho); svg.setAttribute("height",alto);
+    grupo.replaceChildren();
+    const pinta=(a,tipo)=>{
+      const origen=raiz.querySelector(`.caja[data-id="${a.origen}"]`);
+      const destino=raiz.querySelector(`.caja[data-id="${a.destino}"]`);
+      if(!origen||!destino) return;
+      const ro=origen.getBoundingClientRect(), rd=destino.getBoundingClientRect();
+      const x1=ro.right-rr.left, y1=ro.top-rr.top+ro.height/2;
+      const x2=rd.left-rr.left, y2=rd.top-rr.top+rd.height/2;
+      const dx=Math.max(18,(x2-x1)*.52);
+      const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+      p.setAttribute("d",`M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`);
+      p.setAttribute("class",`${tipo}${a.alternativa?" alternativa":""}`); grupo.appendChild(p);
+    };
+    rel.aristasPrereq.forEach(a=>pinta(a,"prerrequisito"));
+    rel.aristasDesbloq.forEach(a=>pinta(a,"desbloquea"));
+  });
+}
+
+function pintarDetalleMalla2D(id,rel){
+  const d=PENSUM[id]||RANURA[id], esRanura=!!RANURA[id]; if(!d) return;
+  const cubiertas=asignacionRanuras();
+  const ev=esRanura?evaluarRanura(d,cubiertas):evaluar(id);
+  $("#malla2dDetalleTitulo").textContent=d.nom;
+  const estado=ev.estado==="aprobada"?"Aprobada":ev.estado==="libre"?"Disponible":"Bloqueada";
+  $("#malla2dDetalleMeta").textContent=`${id} · ${d.cr} cr · ${d.sem===0?"Nivelación":"Semestre "+ROMANOS[d.sem]} · ${estado}`;
+  const directos=grafoMalla2D().padres.get(id)?.size||0, abre=grafoMalla2D().hijos.get(id)?.size||0;
+  $("#malla2dResumen").innerHTML=`<b>${rel.prerrequisitos.size}</b> prerrequisitos en la cadena (${directos} directos) · <b>${rel.desbloqueadas.size}</b> materias desbloqueadas (${abre} directas).`;
+  const boton=$("#malla2dAprobar"); boton.hidden=false; boton.disabled=false;
+  boton.classList.toggle("desmarcar",ev.estado==="aprobada");
+  if(esRanura&&ev.cubre){
+    boton.textContent=`Cubierta por ${nombrePlan(ev.cubre)}`; boton.disabled=true;
+  }else{
+    boton.textContent=ev.estado==="aprobada"?"Desmarcar aprobada":"Marcar como aprobada";
+    boton.onclick=()=>alternarAprobada(id);
+  }
+}
+
+function seleccionarMalla2D(id,{centrar=false}={}){
+  const caja=document.querySelector(`#malla .caja[data-id="${id}"]`); if(!caja) return;
+  MALLA2D.seleccion=id; const rel=relacionesMalla2D(id); MALLA2D.relaciones=rel;
+  const malla=$("#malla"); malla.classList.add("con-seleccion");
+  malla.querySelectorAll(".caja").forEach(b=>{
+    const bid=b.dataset.id;
+    b.classList.toggle("seleccionada",bid===id);
+    b.classList.toggle("prerrequisito",rel.prerrequisitos.has(bid));
+    b.classList.toggle("desbloqueada",rel.desbloqueadas.has(bid));
+    b.classList.toggle("no-relacionada",bid!==id&&!rel.prerrequisitos.has(bid)&&!rel.desbloqueadas.has(bid));
+  });
+  const sel=$("#malla2dBuscar"); if(sel.value!==id) sel.value=id;
+  $("#malla2dLimpiar").hidden=false;
+  pintarDetalleMalla2D(id,rel); dibujarConexionesMalla2D(rel);
+  if(centrar){
+    const scroll=$("#mallaScroll"), rc=caja.getBoundingClientRect(), rs=scroll.getBoundingClientRect();
+    scroll.scrollTo({left:Math.max(0,scroll.scrollLeft+rc.left-rs.left-scroll.clientWidth/2+rc.width/2),behavior:"smooth"});
+  }
+}
+
+function limpiarSeleccionMalla2D(){
+  MALLA2D.seleccion=null; MALLA2D.relaciones=null;
+  const malla=$("#malla"); malla.classList.remove("con-seleccion");
+  malla.querySelectorAll(".caja").forEach(b=>b.classList.remove("seleccionada","prerrequisito","desbloqueada","no-relacionada"));
+  $("#mallaLineas").replaceChildren(); $("#malla2dBuscar").value=""; $("#malla2dLimpiar").hidden=true;
+  $("#malla2dDetalleTitulo").textContent="Selecciona una asignatura";
+  $("#malla2dDetalleMeta").textContent="Puedes tocar cualquier tarjeta de la malla.";
+  $("#malla2dResumen").textContent="Las materias no relacionadas se atenuarán para que las conexiones sean fáciles de seguir.";
+  $("#malla2dAprobar").hidden=true;
+}
+
+function actualizarMalla2D(){
+  poblarBuscadorMalla2D();
+  if(!MALLA2D.observer&&window.ResizeObserver){
+    MALLA2D.observer=new ResizeObserver(()=>{ if(MALLA2D.relaciones) dibujarConexionesMalla2D(MALLA2D.relaciones); });
+    MALLA2D.observer.observe($("#mallaRed"));
+  }
+  if(MALLA2D.seleccion) seleccionarMalla2D(MALLA2D.seleccion);
+  else $("#mallaLineas").replaceChildren();
+}
+
 /* Marca en una caja de la malla las del plan futuro: borde derecho con el
    color del semestre en «Planear lo que falta», fondo blanqueado con ese
    color y una etiqueta con la inicial del periodo («2026-2» → «P1», etc.).
@@ -4289,29 +4473,29 @@ function pintarAvance(){
     }
     cont.appendChild(col);
   }
-  actualizarAvance3D();
+  actualizarMalla2D();
 }
 
 function cajaAsignatura(cod, d, enHorario, planIdx){
   const ev = evaluar(cod);
   const b = document.createElement("button");
-  b.type="button"; b.className=`caja comp-${d.comp}`;
+  b.type="button"; b.className=`caja comp-${d.comp}`; b.dataset.id=cod;
   b.classList.add(ev.estado==="aprobada" ? "ok" : ev.estado==="libre" ? "lista" : "bloq");
   if(enHorario.has(cod)) b.classList.add("encurso");
   b.innerHTML=`<span class="n">${d.nom}</span><span class="c">${cod} · ${d.cr} cr</span>`;
-  b.title = ev.estado==="aprobada" ? "Aprobada — clic para desmarcar"
+  b.title = ev.estado==="aprobada" ? "Aprobada — selecciónala para ver sus conexiones"
     : ev.faltan.length ? "Falta: " + ev.faltan.map(listaOps).join(", ")
     : ev.ca ? "Falta: " + textoCA(ev.ca)
-    : "Puedes inscribirla";
+    : "Puedes inscribirla — selecciónala para ver sus conexiones";
   marcarPlanEnCaja(b, planIdx ? planIdx.get(cod) : undefined);
-  b.addEventListener("click", ()=>alternarAprobada(cod));
+  b.addEventListener("click", ()=>seleccionarMalla2D(cod));
   return b;
 }
 
 function cajaRanura(r, cubiertas, enHorario, planIdx){
   const ev = evaluarRanura(r, cubiertas);
   const b = document.createElement("button");
-  b.type="button"; b.className=`caja ranura comp-${r.comp}`;
+  b.type="button"; b.className=`caja ranura comp-${r.comp}`; b.dataset.id=r.id;
   b.classList.add(ev.estado==="aprobada" ? "ok" : ev.estado==="libre" ? "lista" : "bloq");
   // ¿hay en el horario una materia que podría llenar esta casilla?
   const candidatas = GRUPOS_RANURA[r.grupo] || [];
@@ -4323,16 +4507,15 @@ function cajaRanura(r, cubiertas, enHorario, planIdx){
   b.innerHTML = `<span class="n">${r.nom}</span>${pie}`;
 
   if(ev.cubre){
-    b.title = `Cubierta por ${nombrePlan(ev.cubre)} (${ev.cubre}). Desmárcala desde su propia casilla o desde la lista.`;
-    b.disabled = true;
+    b.title = `Cubierta por ${nombrePlan(ev.cubre)} (${ev.cubre}). Selecciónala para ver el detalle.`;
   }else{
-    b.title = ev.estado==="aprobada" ? "Marcada — clic para desmarcar"
+    b.title = ev.estado==="aprobada" ? "Marcada como aprobada — selecciónala para ver el detalle"
       : ev.ca ? "Falta: " + textoCA(ev.ca)
-      : r.grupo ? "Se marca sola al aprobar una asignatura del grupo, o márcala a mano"
-      : "Márcala cuando apruebes una electiva que ocupe esta casilla";
-    b.addEventListener("click", ()=>alternarAprobada(r.id));
+      : r.grupo ? "Se marca sola al aprobar una asignatura del grupo"
+      : "Casilla flexible del plan";
   }
   marcarPlanEnCaja(b, planIdx ? planIdx.get(r.id) : undefined);
+  b.addEventListener("click",()=>seleccionarMalla2D(r.id));
   return b;
 }
 
